@@ -151,4 +151,16 @@
     }));
     viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
   }
+
+  /* ---- a direct link to a chapter lands on it, even if the page grew while loading ---- */
+  if (location.hash.length > 1) {
+    let moved = false;
+    const mark = () => { moved = true; };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => addEventListener(t, mark, { once: true, passive: true }));
+    const nav = performance.getEntriesByType("navigation")[0];
+    addEventListener("load", () => setTimeout(() => {
+      const to = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (to && !moved && !(nav && nav.type === "back_forward")) to.scrollIntoView({ behavior: "instant" });
+    }, 60));
+  }
 })();
