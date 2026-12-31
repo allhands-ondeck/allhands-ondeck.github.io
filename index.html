@@ -10,7 +10,7 @@
 <meta property="og:description" content="Ten inputs. One complete bridge model. A thesis walkthrough with a live optimizer.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23402215'/%3E%3Cpath d='M4 11h24v4H4zM8 15h3v10H8zM21 15h3v10h-3z' fill='%23dbcaae'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css?v=2">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -51,7 +51,7 @@
 <section class="chapter" id="gap">
   <div class="wrap">
     <div class="head">
-      <h2>The missing piece</h2>
+      <h2>The literature gap: our&nbsp;addition</h2>
       <p class="lead">Researchers have parametrized BIM families, optimized single elements and shaped architecture with algorithms. We join those ideas into one structural workflow.</p>
     </div>
     <svg class="puzzle" id="puzzle" viewBox="-60 0 720 300" role="img" aria-label="Two puzzle pieces, existing literature and our framework, joining together">
@@ -68,12 +68,12 @@
     </svg>
     <div class="two">
       <div>
-        <h3>What existed</h3>
-        <ul><li>Parametric BIM families</li><li>Element optimization</li><li>Parametric design for architecture</li></ul>
+        <h3>Existing literature</h3>
+        <ul><li>Parametric BIM families</li><li>Element optimization</li><li>Parametric design for architectural applications</li></ul>
       </div>
       <div>
-        <h3>What we add</h3>
-        <ul><li>A digital structural design workflow</li><li>A shorter design timeline</li></ul>
+        <h3>Our framework</h3>
+        <ul><li>Digitalizing the structural design workflow</li><li>Compressing the design timeline</li></ul>
       </div>
     </div>
   </div>
@@ -81,7 +81,7 @@
 
 <section class="aim dark" id="aim" aria-label="Objective">
   <div class="stick"><div class="wrap">
-    <p>Our objective: a parametric design framework in Dynamo for Revit that integrates data-driven computational modeling, generates complete BIM models automatically, and validates the resulting designs.</p>
+    <p>Our objective: to develop a parametric design framework using Dynamo for Revit that integrates data-driven computational modeling, enables automated generation of complete BIM models, and validates the resulting designs.</p>
   </div></div>
 </section>
 
@@ -97,7 +97,7 @@
 <section class="chapter sand" id="method">
   <div class="wrap">
     <div class="head">
-      <h2>From pencil to model</h2>
+      <h2>Thesis methodology</h2>
       <p class="lead">Four parts, each built on the one before it.</p>
     </div>
     <div class="parts">
@@ -112,10 +112,11 @@
 <section class="chapter" id="hand">
   <div class="wrap">
     <div class="head">
+      <p class="part-name">Traditional design</p>
       <h2>First, by hand</h2>
       <p class="lead">Before writing any code, we worked through a full case study on paper. AASHTO LRFD and ACI 343R set the rules, and the Strength I combination governed the loads.</p>
     </div>
-    <h3>Our notes</h3>
+    <h3>Load case study, in our notes</h3>
     <div class="notes">
       <figure>
         <a class="zoom sheet" href="assets/notes-strength.webp"><img src="assets/notes-strength.webp" width="408" height="512" loading="lazy" alt="Handwritten list of the 23 load components in the Strength I combination, with ticks beside the ones that act on this bridge"></a>
@@ -155,23 +156,27 @@
       </div>
     </div>
 
-    <h3>The four deck elements</h3>
+    <h3>The five bridge elements</h3>
     <div class="quads">
       <figure>
         <img src="assets/element-cantilevers.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the edge cantilevers highlighted">
-        <figcaption><b>Cantilevers.</b> The overhangs on both sides.</figcaption>
+        <figcaption><b>1. Cantilever and sidewalks.</b> The overhangs on both sides.</figcaption>
       </figure>
       <figure>
         <img src="assets/element-slab.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the slab highlighted">
-        <figcaption><b>Deck slab.</b> The surface that carries the wheels.</figcaption>
+        <figcaption><b>2. Slab deck.</b> The surface that carries the wheels.</figcaption>
       </figure>
       <figure>
         <img src="assets/element-main.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with a main girder highlighted">
-        <figcaption><b>Main girders.</b> They span from support to support.</figcaption>
+        <figcaption><b>3. Main girder.</b> They span from support to support.</figcaption>
       </figure>
       <figure>
         <img src="assets/element-cross.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the secondary girders highlighted">
-        <figcaption><b>Secondary girders.</b> They tie the main girders together.</figcaption>
+        <figcaption><b>4. Secondary girders.</b> They tie the main girders together.</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="assets/pier-frame.webp" width="488" height="454" loading="lazy" alt="Rigid frame pier with two columns, highlighted">
+        <figcaption><b>5. Bridge piers.</b> They collect the load from every girder and take it down to the ground. <a href="#el-pier">See the pier calculations</a></figcaption>
       </figure>
     </div>
   </div>
@@ -179,68 +184,90 @@
 
 <section class="chapter dark elements" id="elements">
   <div class="wrap head">
-    <h2>Five elements, one&nbsp;bridge</h2>
-    <p class="lead">The bridge comes apart into five elements. Each follows the same path: find the loads, find the forces, size the steel, choose the bars. The formulas are the hand calculation from our presentation. The live optimizer applies its own AASHTO load factors.</p>
+    <h2>Design of bridge&nbsp;elements</h2>
+    <p class="lead">Five elements, four steps each. The formulas are the hand calculation from our presentation. The live optimizer applies its own AASHTO load factors.</p>
+    <ol class="index">
+      <li><a href="#el-side">Cantilever and sidewalks</a></li>
+      <li><a href="#el-slab">Slab deck</a></li>
+      <li><a href="#el-main">Main girder</a></li>
+      <li><a href="#el-cross">Secondary girders</a></li>
+      <li><a href="#el-pier">Bridge piers</a></li>
+    </ol>
   </div>
   <div class="stage">
     <div class="view"><svg class="bridge" id="stageBridge" role="img" aria-label="Exploded view of the bridge with the current element highlighted"></svg></div>
     <div>
-      <article class="element" data-part="side">
-        <h3>Cantilevers and sidewalks</h3>
+      <article class="element" id="el-side" data-part="side">
+        <h3><span class="num">1</span>Cantilever and sidewalks</h3>
         <p>The overhang carries people, barriers and, in the worst case, a truck wheel.</p>
         <ol>
           <li><h4>Loads</h4><p>Own weight, pedestrian live load, truck wheel load and barrier load.</p><p class="code">AASHTO 3.4.1</p></li>
           <li><h4>Load cases</h4><p>Pedestrians or a truck wheel. The larger moment governs.</p>
             <figure class="plate"><a class="zoom" href="assets/cantilever-cases.webp"><img src="assets/cantilever-cases.webp" width="768" height="512" loading="lazy" alt="Two cantilever load cases, pedestrians and a truck wheel, with the ultimate moment taken as 1.5 times the larger"></a></figure><p class="code">AASHTO 3.6</p></li>
-          <li><h4>Steel area</h4><div class="eq"><span>d = t<sub>s</sub> − cover − φ<sub>stirrup</sub> − φ/2</span><span>A<sub>s</sub> = M<sub>u</sub> / (0.8 · f<sub>y</sub> · d)</span><span>a = A<sub>s</sub> · f<sub>y</sub> / (0.85 · f<sub>cu</sub> · b)</span><span>φM<sub>n</sub> = φ · A<sub>s</sub> · f<sub>y</sub> · (d − a/2)</span></div><p>Repeat until φM<sub>n</sub> ≥ M<sub>u</sub>.</p><p class="code">AASHTO 9.7.1.5, ACI 343R 20.6.1</p></li>
-          <li><h4>Bars</h4><p>Spacing of at least 1.5 bar diameters or 38&nbsp;mm, and at most 1.5&nbsp;t<sub>s</sub> or 450&nbsp;mm.</p><p class="code">ACI 318 24.3, 20.6.1</p></li>
+          <li><h4>Area of steel</h4><div class="eq"><span>d = t<sub>s</sub> − cover − φ<sub>stirrup</sub> − φ/2</span><span>A<sub>s</sub> = M<sub>u</sub> / (0.8 · f<sub>y</sub> · d)</span><span>a = A<sub>s</sub> · f<sub>y</sub> / (0.85 · f<sub>cu</sub> · b)</span><span>φM<sub>n</sub> = φ · A<sub>s</sub> · f<sub>y</sub> · (d − a/2)</span></div><p>Repeat until φM<sub>n</sub> ≥ M<sub>u</sub>.</p><p class="code">AASHTO 9.7.1.5, ACI 343R 20.6.1</p></li>
+          <li><h4>Bar selection</h4><p>Spacing of at least 1.5 bar diameters or 38&nbsp;mm, and at most 1.5&nbsp;t<sub>s</sub> or 450&nbsp;mm.</p><p class="code">ACI 318 24.3, 20.6.1</p></li>
         </ol>
       </article>
 
-      <article class="element" data-part="slab">
-        <h3>Deck slab</h3>
+      <article class="element" id="el-slab" data-part="slab">
+        <h3><span class="num">2</span>Slab deck</h3>
         <p>The slab spreads each wheel over a wider strip and passes it to the girders.</p>
         <ol>
           <li><h4>Dead loads</h4><p>The slab’s own weight, plus the load arriving from the cantilevers.</p><p class="code">AASHTO 3.6</p></li>
-          <li><h4>Live loads</h4><div class="eq"><span>S<sub>1</sub> = 0.35 + t<sub>a</sub> + t<sub>s</sub></span><span>S<sub>2</sub> = 0.60 + t<sub>a</sub> + t<sub>s</sub></span><span>B<sub>e</sub> = min(S<sub>1</sub> + 1.8, S<sub>1</sub> + 0.2 · m · L<sub>s</sub>)</span><span>w = P<sub>wheel</sub> / (S<sub>2</sub> · B<sub>e</sub>)</span></div><p class="code">AASHTO 9.7.3</p></li>
-          <li><h4>Steel area</h4><p>Primary steel across the girders, with 67% of it again as distribution steel along the traffic.</p>
+          <li><h4>Live loads</h4><div class="eq"><span>S<sub>1</sub> = 0.35 + t<sub>a</sub> + t<sub>s</sub></span><span>S<sub>2</sub> = 0.60 + t<sub>a</sub> + t<sub>s</sub></span><span>B<sub>e</sub> = min(S<sub>1</sub> + 1.8, S<sub>1</sub> + 0.2 · m · L<sub>s</sub>)</span><span>w = P<sub>wheel</sub> / (S<sub>2</sub> · B<sub>e</sub>)</span></div><p>With w on the strip, find the live load moment M<sub>LL</sub>.</p><p class="code">AASHTO 9.7.3</p></li>
+          <li><h4>Area of steel</h4><p>Primary steel across the girders, with 67% of it again as distribution steel along the traffic.</p>
             <figure class="plate"><img src="assets/slab-steel.webp" width="516" height="265" loading="lazy" alt="Plan of slab reinforcement: primary steel in one direction, 67% distribution steel in the other"></figure><p class="code">AASHTO 9.7.3.2</p></li>
-          <li><h4>Bars</h4><p>Chosen and checked for spacing in four layers: bottom and top, in both directions.</p><p class="code">ACI 318 25.4</p></li>
+          <li><h4>Bar selection</h4><p>Chosen and checked for spacing in four layers: bottom and top, in both directions.</p><p class="code">ACI 318 25.4</p></li>
         </ol>
       </article>
 
-      <article class="element" data-part="main">
-        <h3>Main girders</h3>
+      <article class="element" id="el-main" data-part="main">
+        <h3><span class="num">3</span>Main girder</h3>
         <p>The backbone. Each one carries its share of the deck, the secondary girders and the trucks above.</p>
         <ol>
-          <li><h4>Size</h4><div class="eq"><span>t<sub>mg</sub> = L<sub>s</sub> / (12 to 14)</span></div></li>
+          <li><h4>Sizing</h4><div class="eq"><span>t<sub>mg</sub> = L / (12 to 14)</span></div><p>L is the span of the main girder.</p></li>
           <li><h4>Dead and live loads</h4><div class="eq"><span>W<sub>girder</sub> = γ<sub>c</sub> · b<sub>mg</sub> · (t<sub>mg</sub> − t<sub>s</sub>)</span><span>R<sub>1</sub> = (2·SID + W<sub>cant</sub>·2·L<sub>c</sub> + W<sub>DC</sub>·L<sub>s</sub>) / n<sub>girders</sub></span><span>P<sub>1</sub> = w<sub>xg</sub> · L<sub>xg</sub> / n<sub>girders</sub></span><span>R<sub>2</sub> = IL · (w<sub>lane</sub> + w<sub>truck</sub>) · L<sub>s</sub></span><span>P<sub>2</sub> = IL · P<sub>axle</sub> · (1 + IM)</span></div><p class="code">AASHTO 4.6.2, 4.6.2.2</p></li>
-          <li><h4>Flexure</h4><div class="eq"><span>M<sub>u</sub> = 1.5 · (M<sub>DL</sub> + M<sub>LL</sub>)</span><span>d<sub>g</sub> = t<sub>mg</sub> − cover − φ<sub>stirrup</sub> − φ<sub>bar</sub>/2</span></div><p>Iterate for the steel area, select bars and check their spacing.</p><p class="code">ACI 318 22.2</p></li>
-          <li><h4>Shear</h4><div class="eq"><span>q<sub>su</sub> = Q<sub>u</sub> · 1000 / (b<sub>w</sub> · d)</span><span>q<sub>cu</sub> = 0.24 √(f<sub>cu</sub> / γ<sub>cb</sub>)</span><span>q<sub>max</sub> = 0.70 √(f<sub>cu</sub> / γ<sub>cb</sub>)</span><span>s = A<sub>v</sub> · f<sub>y</sub> / (γ<sub>s</sub> · b<sub>w</sub> · q<sub>n</sub>)</span></div><p>Shear stress must stay below q<sub>max</sub>, and the stirrups must cover q<sub>n</sub>.</p></li>
+          <li><h4>Flexure design</h4><div class="eq"><span>M<sub>u</sub> = 1.5 · (M<sub>DL</sub> + M<sub>LL</sub>)</span><span>d<sub>g</sub> = t<sub>mg</sub> − cover − φ<sub>stirrup</sub> − φ<sub>bar</sub>/2</span></div><p>Iterate for the steel area, select bars and check their spacing.</p><p class="code">ACI 318 22.2</p></li>
+          <li><h4>Shear design</h4><div class="eq"><span>q<sub>su</sub> = Q<sub>u</sub> · 1000 / (b<sub>w</sub> · d)</span><span>q<sub>cu</sub> = 0.24 √(f<sub>cu</sub> / γ<sub>cb</sub>)</span><span>q<sub>max</sub> = 0.70 √(f<sub>cu</sub> / γ<sub>cb</sub>)</span><span>q<sub>n</sub> = q<sub>su</sub> − q<sub>cu</sub> / 2</span><span>s<sub>stirrup</sub> = A<sub>v</sub> · f<sub>y</sub> / (γ<sub>s</sub> · b<sub>w</sub> · q<sub>n</sub>)</span></div><p>Checks: q<sub>su</sub> ≤ q<sub>max</sub> and q<sub>sv,prov</sub> ≥ q<sub>n</sub>.</p><p class="code">ACI 318 22.2</p></li>
         </ol>
       </article>
 
-      <article class="element" data-part="cross">
-        <h3>Secondary girders</h3>
+      <article class="element" id="el-cross" data-part="cross">
+        <h3><span class="num">4</span>Secondary girders</h3>
         <p>They tie the main girders together and share the load between them.</p>
         <ol>
-          <li><h4>Size</h4><div class="eq"><span>t<sub>xg</sub> = 0.67 to 0.75 · t<sub>mg</sub></span></div></li>
+          <li><h4>Sizing</h4><div class="eq"><span>t<sub>xg</sub> = 0.67 to 0.75 · t<sub>mg</sub></span></div></li>
           <li><h4>Dead and live loads</h4><div class="eq"><span>W<sub>D</sub> = γ<sub>c</sub> · b<sub>xg</sub> · (t<sub>xg</sub> − t<sub>s</sub>) + W<sub>DC</sub> · S<sub>b</sub></span><span>w<sub>L</sub> = (lane load + truck load) · S<sub>b</sub></span><span>P<sub>t</sub> = wheel axle load · (1 + IM)</span></div><p class="code">AASHTO 4.6.2, 4.6.2.2</p></li>
-          <li><h4>Flexure</h4><p>Iterate for the steel area, select bars and check their spacing.</p></li>
-          <li><h4>Shear</h4><p>The same checks as the main girders.</p><p class="code">ACI 318 22.5</p></li>
+          <li><h4>Flexure design</h4><p>Iterate for the steel area, select bars and check their spacing.</p></li>
+          <li><h4>Shear design</h4><p>The same checks as the main girders.</p><p class="code">ACI 318 22.5</p></li>
         </ol>
       </article>
 
-      <article class="element" data-part="pier">
-        <h3>Bridge piers</h3>
-        <p>Three forms were considered: a solid wall, a hammerhead and a rigid frame.</p>
-        <figure class="plate bare"><img src="assets/pier-types.webp" width="1536" height="1024" loading="lazy" alt="Solid wall, hammerhead and rigid frame piers side by side"></figure>
+      <article class="element" id="el-pier" data-part="pier">
+        <h3><span class="num">5</span>Bridge piers</h3>
+        <p>The piers collect the reaction of every girder and take it down to the ground.</p>
+        <h4>The logic behind pier selection</h4>
+        <div class="forms">
+          <figure><img src="assets/pier-wall.webp" width="488" height="454" loading="lazy" alt="Solid wall pier"><figcaption>Solid wall</figcaption></figure>
+          <figure><img src="assets/pier-hammerhead.webp" width="488" height="454" loading="lazy" alt="Hammerhead pier"><figcaption>Hammerhead</figcaption></figure>
+          <figure><img src="assets/pier-frame.webp" width="488" height="454" loading="lazy" alt="Rigid frame pier, highlighted"><figcaption><b>Rigid frame</b></figcaption></figure>
+        </div>
+        <p>We compared three forms. The calculations below follow the rigid frame: one cap beam on two columns.</p>
         <ol>
-          <li><h4>Loads</h4><p>Add the girder reactions to get the ultimate load on each pier.</p>
-            <figure class="plate"><a class="zoom" href="assets/pier-loads.webp"><img src="assets/pier-loads.webp" width="717" height="551" loading="lazy" alt="Pier sketch with five girder loads of 1315 kN on a 1.5 m deep cap and two 6 m columns"></a></figure></li>
-          <li><h4>Size</h4><div class="eq"><span>P<sub>u</sub> = A<sub>c</sub> · (0.35 f<sub>cu</sub> + 0.67 · μ · f<sub>y</sub>)</span></div><p>Then use the slenderness ratio to tell a short column from a long one, and check long columns for buckling.</p><p class="code">AASHTO 11.3.1, 11.3.2</p></li>
-          <li><h4>Steel area</h4><p>Check whether the load acts off-center, e/t &lt; 5%, and provide enough steel for the ultimate moment.</p></li>
-          <li><h4>Bars</h4><p>Choose the number and diameter, then check spacing in both directions.</p></li>
+          <li><h4>Loads</h4><p>Get P<sub>ultimate</sub> for each pier from the girder reactions on the cap.</p>
+            <figure class="plate"><a class="zoom" href="assets/pier-loads.webp"><img src="assets/pier-loads.webp" width="717" height="551" loading="lazy" alt="Pier sketch: five girder loads of 1315 kN, 3 m apart, on a 15 m long and 1.5 m deep cap, carried by two columns 1.5 m wide and 6 m tall, 9 m clear apart"></a></figure>
+            <p>Five girder loads of 1315&nbsp;kN, 3&nbsp;m apart, sit on a cap 1.5&nbsp;m deep. Two columns, each 1.5&nbsp;m wide and 6&nbsp;m tall, carry it.</p><p class="code">AASHTO 4.6.2, 4.6.2.2</p></li>
+          <li><h4>Sizing</h4><p>Get the dimensions of the pier by solving this equation for A<sub>c</sub>:</p>
+            <div class="eq"><span>P<sub>u</sub> = A<sub>c</sub> · (0.35 f<sub>cu</sub> + 0.67 · μ · f<sub>y</sub>)</span></div>
+            <p>A<sub>c</sub> is the concrete area and μ the steel ratio.</p>
+            <ul class="checks">
+              <li><b>Slenderness ratio.</b> Calculate it to see whether the pier is long or short.</li>
+              <li><b>Buckling.</b> Check it if the pier is long.</li>
+            </ul><p class="code">AASHTO 11.3.1, 11.3.2</p></li>
+          <li><h4>Area of steel</h4><p>Check the eccentricity. Does the load act on the center, or is it shifted?</p>
+            <div class="eq"><span>e / t &lt; 5%</span></div>
+            <p>Then get the area of steel that covers the ultimate moment.</p><p class="code">AASHTO 11.3.1, 11.3.2</p></li>
+          <li><h4>Bar selection</h4><p>Select the number of bars and their diameter, then check the spacing in both directions, x and y.</p><p class="code">AASHTO 11.3.1, 11.3.2</p></li>
         </ol>
       </article>
     </div>
@@ -250,29 +277,75 @@
 <section class="chapter deep" id="model">
   <div class="wrap">
     <div class="head">
-      <h2>Then, as code</h2>
-      <p class="lead">A Python model represents the whole system: cantilevers, deck slab, girders and piers. If a check fails, the loop moves to the next candidate until every criterion is met.</p>
+      <p class="part-name">Computational model</p>
+      <h2>Phase 1: Building the core&nbsp;model</h2>
+      <p class="lead">A Python model represents the full bridge system: cantilevers, slab deck, girders and piers. It turns the structural design logic into a computational framework.</p>
     </div>
-    <div class="count">
-      <p>10 inputs you control<small>Bridge length, number of spans, girder spacing and count, secondary beam spacing and count, concrete and steel strength, cover, and cantilever length.</small></p>
-      <p>15 fixed constraints<small>Unit weights, wheel load, impact factor, load and resistance factors, slab cover and more, refined in line with AASHTO and ACI.</small></p>
-    </div>
-    <figure style="margin-bottom:clamp(64px,9vw,120px)">
-      <a class="zoom plate" href="assets/flowchart.webp"><img src="assets/flowchart.webp" width="1522" height="837" loading="lazy" alt="Flowchart: inputs feed the cantilever, deck slab, girder, pier and frame beam designs; each repeats until its checks pass, then all reinforcement layouts are output"></a>
-      <figcaption>The complete design logic, from inputs to reinforcement layouts.</figcaption>
-    </figure>
-    <div class="split">
-      <div>
-        <h3>A library anyone can use</h3>
-        <p class="lead" style="margin-top:18px">The functions work together as one library, and each also works on its own. That makes them easy to extend, maintain and reuse.</p>
+    <div class="stack">
+      <div class="split">
+        <div><h3>The model’s skeleton</h3><p>Review the hand calculations, define the user inputs, create the functions, run the model and compare the outputs.</p></div>
+        <figure><a class="zoom dim" href="assets/model-skeleton.webp"><img src="assets/model-skeleton.webp" width="696" height="400" loading="lazy" alt="Five interlocking gears: review hand calculations, define user inputs, create functions, run model, compare outputs"></a></figure>
       </div>
-      <pre tabindex="0" aria-label="Code to install and import the library"><code>pip install allhandsondeck
+      <div class="split">
+        <div><h3>Aligned with the design codes</h3><p>A compliant design sits where the model parameters and the design code constraints overlap. We refined both in accordance with AASHTO and ACI standards.</p></div>
+        <figure><a class="zoom dim" href="assets/design-constraints.webp"><img src="assets/design-constraints.webp" width="681" height="338" loading="lazy" alt="Venn diagram: model parameters and design code constraints overlap in compliant design"></a></figure>
+      </div>
+      <div class="split top">
+        <div><h3>10 inputs you control</h3>
+<pre tabindex="0" aria-label="The ten model inputs"><code>bridge_length          = IN[0]  # mm
+num_spans              = IN[1]
+main_girder_spacing    = IN[2]  # mm
+num_main_girders       = IN[3]
+secondary_beam_spacing = IN[4]  # mm
+num_secondary_beams    = IN[5]
+fc_prime               = IN[6]  # MPa
+fy                     = IN[7]  # MPa
+cover                  = IN[8]  # mm
+cantilever_length      = IN[9]  # mm</code></pre></div>
+        <div><h3>15 fixed code constraints</h3>
+<pre tabindex="0" aria-label="The fifteen fixed code constraints"><code>gamma_c     = 25    # kN/m³
+gamma_asp   = 22    # kN/m³
+gamma_pc    = 22    # kN/m³
+t_asp       = 80    # mm
+t_pc        = 200   # mm
+SID         = 1.5   # kN/m
+ped_LL      = 5.0   # kN/m²
+aashto_mid  = 145   # kN
+IM_pct      = 0.33  # 33%
+LF          = 1.5   # load factor
+phi_f       = 0.9   # flexure
+gamma_s     = 1.15  # steel
+gamma_cb    = 1.5   # concrete
+cvr_slab    = 40    # mm
+phi_stirrup = 10    # mm</code></pre></div>
+      </div>
+      <div class="split">
+        <div><h3>Custom functions</h3><p>The model is a set of reusable functions that work together as one library. Each also works on its own, so it is easy to extend, maintain and use in future projects.</p></div>
+<pre tabindex="0" aria-label="Three of the custom functions"><code>def design_AASHTO(Mu, b, d, fc, fy, …):
+
+def get_deck_spans(n_girders,
+                   L_interior_m,
+                   L_cantilever_m):
+
+def pick_bar(As_req, ts_mm, …):</code></pre>
+      </div>
+      <div class="split">
+        <div><h3>A library anyone can use</h3><p>Install it, then import the functions from “ahod”.</p></div>
+<pre tabindex="0" aria-label="Code to install and import the library"><code>pip install allhandsondeck
 
 from ahod import (
     design_AASHTO,
     design_beam,
     design_beam_bars,
 )</code></pre>
+      </div>
+      <div>
+        <h3>The total coding logic</h3>
+        <figure style="margin-top:28px">
+          <a class="zoom plate" href="assets/flowchart.webp"><img src="assets/flowchart.webp" width="1522" height="837" loading="lazy" alt="Flowchart: inputs feed the cantilever, deck slab, girder, pier and frame beam designs; each repeats until its checks pass, then all reinforcement layouts are output"></a>
+          <figcaption>If a check fails, the loop moves to the next candidate until every criterion is met: cantilever, deck slab, girders, pier and frame beam.</figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
@@ -280,7 +353,8 @@ from ahod import (
 <section class="chapter" id="validation">
   <div class="wrap">
     <div class="head">
-      <h2>Checked, line&nbsp;by&nbsp;line</h2>
+      <p class="part-name">Computational model</p>
+      <h2>Phase 2: Validation of the&nbsp;code</h2>
       <p class="lead">We printed the result of every design element and compared it with detailed analytical calculations, so errors were caught before moving on.</p>
     </div>
     <div class="stack">
@@ -294,8 +368,18 @@ from ahod import (
           <figcaption>Terminal output for girder G1, repeated for every girder in the design.</figcaption>
         </figure>
         <figure>
+          <a class="zoom plate night" href="assets/terminal-slab.webp"><img src="assets/terminal-slab.webp" width="1146" height="98" loading="lazy" alt="Terminal output for the deck slab: bottom and top bars in both directions, each passing its spacing check"></a>
+          <figcaption>Terminal output for the deck: top and bottom reinforcement, with the spacing checks passed.</figcaption>
+        </figure>
+      </div>
+      <div class="split top">
+        <figure>
           <a class="zoom plate" href="assets/excel-slab.webp"><img src="assets/excel-slab.webp" width="1452" height="340" loading="lazy" alt="Excel design summary of the slab with bar choices and passing flexural checks"></a>
           <figcaption>The master Excel sheet, used to verify the printed values and the diagrams.</figcaption>
+        </figure>
+        <figure>
+          <a class="zoom plate" href="assets/excel-bmd.webp"><img src="assets/excel-bmd.webp" width="1276" height="335" loading="lazy" alt="Excel bending moment solver for the continuous slab under dead load, with its inputs: 4 supports, 3000 mm girder spacing, 1500 mm cantilevers, 8.01 and 10.65 kN/m² loads"></a>
+          <figcaption>Its bending moment solver for the slab under dead load.</figcaption>
         </figure>
       </div>
     </div>
@@ -305,7 +389,8 @@ from ahod import (
 <section class="chapter sand" id="parametric">
   <div class="wrap">
     <div class="head">
-      <h2>Change one thing. See&nbsp;everything.</h2>
+      <p class="part-name">Computational model</p>
+      <h2>Phase 3: Parametric&nbsp;analysis</h2>
       <p class="lead">With the model in place, one input can sweep through its range while the rest of the design follows.</p>
     </div>
     <div class="split" style="align-items:start">
@@ -386,27 +471,27 @@ from ahod import (
 
 <section class="chapter" id="conclusions">
   <div class="wrap">
-    <div class="head"><h2>What we learned</h2></div>
-    <div class="ends">
-      <div><h3>Key findings</h3><ul>
+    <div class="head"><h2>Conclusions</h2></div>
+    <ol class="ends">
+      <li><h3>Challenges</h3><ul>
+        <li>Learning bridge structural design, and refining the code iteratively.</li>
+        <li>Maintaining checks within the for loop mechanism.</li>
+        <li>Dependency chaining between elements.</li>
+        <li>Integrating the optimization.</li></ul></li>
+      <li><h3>Key findings</h3><ul>
         <li>A fully operational parametric design framework.</li>
-        <li>Optimization integrated with a computational model.</li>
+        <li>Optimization successfully integrated with a computational model.</li>
         <li>Open-access custom libraries.</li>
-        <li>Automated BIM model generation, based on the design codes, at the push of a button.</li></ul></div>
-      <div><h3>Challenges</h3><ul>
-        <li>Learning bridge design and refining the code iteratively.</li>
-        <li>Keeping every check inside the design loop.</li>
-        <li>Chaining the dependencies between elements.</li>
-        <li>Integrating the optimization.</li></ul></div>
-      <div><h3>Limitations</h3><ul>
-        <li>It suits repetitive structures such as bridges, roads and compounds.</li>
+        <li>Automated BIM model generation, based on the design codes, at the push of a button.</li></ul></li>
+      <li><h3>Limitations</h3><ul>
+        <li>The framework is limited to repetitive elements such as bridges, roads and compounds.</li>
         <li>It is computationally demanding.</li>
-        <li>It does not replace structural modeling software such as SAP, SAFE or RAFT.</li></ul></div>
-      <div><h3>What comes next</h3><ul>
-        <li>Software as a service: instant cost and carbon analysis for project owners.</li>
-        <li>Scale: from bridges to buildings, foundations and industrial plants.</li>
-        <li>Complexity: long-span systems such as cable-stayed bridges.</li></ul></div>
-    </div>
+        <li>It does not replace standard structural modeling software such as SAP, SAFE or RAFT.</li></ul></li>
+      <li><h3>Future work</h3><ul>
+        <li><b>Commercial path.</b> Software as a service: instant cost and carbon analysis for project owners.</li>
+        <li><b>Academic path.</b> Scalability: beyond bridges, to buildings, foundations and industrial plants.</li>
+        <li><b>Academic path.</b> Complexity: adapting the logic for long-span systems such as cable-stayed bridges.</li></ul></li>
+    </ol>
   </div>
 </section>
 
@@ -458,6 +543,6 @@ from ahod import (
   <p></p>
 </dialog>
 <script src="assets/front.js?v=2"></script>
-<script src="assets/site.js?v=4"></script>
+<script src="assets/site.js?v=7"></script>
 </body>
 </html>

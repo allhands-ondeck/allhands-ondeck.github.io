@@ -144,23 +144,31 @@
       e.preventDefault();
       const img = a.querySelector("img"), cap = a.closest("figure") && a.closest("figure").querySelector("figcaption");
       big.src = a.href; big.alt = img.alt;
-      big.style.width = Math.round(img.getAttribute("width") * (img.getAttribute("width") < 720 ? 2 : 1)) + "px";
+      const w = +img.getAttribute("width");    /* small figures open at up to twice their size, still easy to follow on a phone */
+      big.style.width = Math.round(w < 720 ? Math.min(2 * w, Math.max(w, 1.7 * innerWidth)) : w) + "px";
       note.textContent = cap ? cap.textContent : "";
       viewer.showModal();
       viewer.querySelector(".pan").scrollTo(0, 0);
     }));
     viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
+    /* one finger moves the picture, never the page behind it */
+    const pan = viewer.querySelector(".pan");
+    viewer.addEventListener("touchmove", e => {
+      const moves = pan.scrollHeight > pan.clientHeight + 1 || pan.scrollWidth > pan.clientWidth + 1;
+      if (e.touches.length === 1 && !(moves && pan.contains(e.target))) e.preventDefault();
+    }, { passive: false });
   }
 
   /* ---- a direct link to a chapter lands on it, even if the page grew while loading ---- */
-  if (location.hash.length > 1) {
-    let moved = false;
-    const mark = () => { moved = true; };
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => addEventListener(t, mark, { once: true, passive: true }));
-    const nav = performance.getEntriesByType("navigation")[0];
-    addEventListener("load", () => setTimeout(() => {
-      const to = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (to && !moved && !(nav && nav.type === "back_forward")) to.scrollIntoView({ behavior: "instant" });
-    }, 60));
-  }
+  const glide = () => document.documentElement.classList.add("glide");    /* smooth jumps only once the page has landed */
+  let moved = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => addEventListener(t, () => { moved = true; }, { once: true, passive: true }));
+  const nav = performance.getEntriesByType("navigation")[0];
+  const land = tries => {
+    const to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!to || moved || (nav && nav.type === "back_forward")) return glide();
+    to.scrollIntoView();
+    if (tries) setTimeout(() => land(tries - 1), 250); else glide();
+  };
+  addEventListener("load", () => setTimeout(() => land(2), 60));
 })();
