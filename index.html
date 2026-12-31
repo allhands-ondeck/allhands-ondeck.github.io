@@ -10,7 +10,7 @@
 <meta property="og:description" content="Ten inputs. One complete bridge model. A thesis walkthrough with a live optimizer.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23402215'/%3E%3Cpath d='M4 11h24v4H4zM8 15h3v10H8zM21 15h3v10h-3z' fill='%23dbcaae'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,6 +24,7 @@
       <a href="#model">Model</a>
       <a href="#optimization">Optimization</a>
       <a href="#result">Result</a>
+      <a href="#contact">Contact</a>
     </nav>
     <a class="button" href="optimizer/">Open the optimizer</a>
   </div>
@@ -41,7 +42,7 @@
 
 <div class="credits deep">
   <dl class="wrap">
-    <div><dt>By</dt><dd>Jana Refaie, Carla Farah, Ali&nbsp;Mohamed and Ahmed&nbsp;Tawfik</dd></div>
+    <div><dt>By</dt><dd>Ahmed&nbsp;Tawfik, Ali&nbsp;Mohamed, Carla&nbsp;Farah and Jana&nbsp;Refaie</dd></div>
     <div><dt>Under the guidance of</dt><dd>Dr. Khaled Nassar, Dr. May Haggag and Eng. Kareem AbdelHady</dd></div>
     <div><dt>Presented</dt><dd>12 May 2026<br>The American University in Cairo</dd></div>
   </dl>
@@ -114,14 +115,63 @@
       <h2>First, by hand</h2>
       <p class="lead">Before writing any code, we worked through a full case study on paper. AASHTO LRFD and ACI 343R set the rules, and the Strength I combination governed the loads.</p>
     </div>
-    <div class="split">
+    <h3>Our notes</h3>
+    <div class="notes">
       <figure>
-        <div class="plate"><img src="assets/slab-loads.webp" width="518" height="185" loading="lazy" alt="Hand-drawn load diagram of a deck slab on five supports, 10.65 kN/m² on the overhangs and 8.01 kN/m² between girders"></div>
-        <figcaption>Dead load on the deck slab: 1.5 kN/m barriers at the edges, 10.65 kN/m² on the overhangs and 8.01 kN/m² between the girders.</figcaption>
+        <a class="zoom sheet" href="assets/notes-strength.webp"><img src="assets/notes-strength.webp" width="408" height="512" loading="lazy" alt="Handwritten list of the 23 load components in the Strength I combination, with ticks beside the ones that act on this bridge"></a>
+        <figcaption><b>Strength I.</b> Every load the combination allows, with a tick beside the ones that act on this bridge.</figcaption>
       </figure>
       <figure>
-        <div class="plate"><img src="assets/notes-impact.webp" width="321" height="267" loading="lazy" alt="Handwritten notes on pedestrian load of 5 kN/m² and the 33% dynamic load allowance for trucks"></div>
-        <figcaption>From our notes: a 5 kN/m² pedestrian load, and a 33% dynamic allowance on truck loads only.</figcaption>
+        <a class="zoom sheet" href="assets/notes-vehicle.webp"><img src="assets/notes-vehicle.webp" width="312" height="468" loading="lazy" alt="Handwritten notes comparing the HS20 truck, 72,000 lb over three axles, with HL-93, which adds a design tandem and a design lane load"></a>
+        <figcaption><b>Vehicle loads.</b> The HS20 truck beside HL-93, which adds a tandem and a lane load. The higher result governs.</figcaption>
+      </figure>
+      <figure>
+        <a class="zoom sheet" href="assets/notes-impact.webp"><img src="assets/notes-impact.webp" width="321" height="267" loading="lazy" alt="Handwritten notes on the 5 kN/m² pedestrian load and the dynamic load allowance of 33% for bending and shear, 15% for fatigue and 75% for deck joints"></a>
+        <figcaption><b>Pedestrians and impact.</b> 5 kN/m² on the walkways, and a 33% dynamic allowance on truck loads only.</figcaption>
+      </figure>
+    </div>
+
+    <h3>The layout and its loads</h3>
+    <div class="loads">
+      <figure>
+        <a class="zoom plate" href="assets/framing-plan.webp"><img src="assets/framing-plan.webp" width="382" height="542" loading="lazy" alt="Framing plan: four main girders at spacing Ls with cantilevers Lc on both sides, tied by cross-girders along the span"></a>
+        <figcaption><b>Framing plan.</b> Main girders at spacing L<sub>s</sub>, a cantilever L<sub>c</sub> on each side, and cross-girders tying them together.</figcaption>
+      </figure>
+      <div class="load-pair">
+      <figure>
+        <a class="zoom plate" href="assets/slab-loads.webp"><img src="assets/slab-loads.webp" width="518" height="185" loading="lazy" alt="Hand-drawn load diagram of a deck slab on five supports, 10.65 kN/m² on the overhangs and 8.01 kN/m² between girders"></a>
+        <figcaption><b>Dead load on the slab.</b> 1.5 kN/m barriers at the edges, 10.65 kN/m² on the overhangs and 8.01 kN/m² between the girders.</figcaption>
+      </figure>
+        <div class="pair">
+      <figure>
+        <a class="zoom plate" href="assets/wheel-plan.webp"><img src="assets/wheel-plan.webp" width="281" height="320" loading="lazy" alt="Plan of one slab panel with a 0.35 by 0.60 m wheel print spreading to S1 by S2 over an effective width Be"></a>
+        <figcaption><b>One wheel, in plan.</b> It spreads through the asphalt and slab over a wider strip.</figcaption>
+      </figure>
+      <figure>
+        <a class="zoom plate" href="assets/wheel-strip.webp"><img src="assets/wheel-strip.webp" width="212" height="167" loading="lazy" alt="Simple span Ls carrying a wheel load of 200 divided by S2 times Be over a length S2"></a>
+        <figcaption><b>The same wheel on the strip.</b> A 200 kN wheel becomes a short uniform load.</figcaption>
+      </figure>
+        </div>
+      </div>
+    </div>
+
+    <h3>The four deck elements</h3>
+    <div class="quads">
+      <figure>
+        <img src="assets/element-cantilevers.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the edge cantilevers highlighted">
+        <figcaption><b>Cantilevers.</b> The overhangs on both sides.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/element-slab.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the slab highlighted">
+        <figcaption><b>Deck slab.</b> The surface that carries the wheels.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/element-main.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with a main girder highlighted">
+        <figcaption><b>Main girders.</b> They span from support to support.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/element-cross.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the secondary girders highlighted">
+        <figcaption><b>Secondary girders.</b> They tie the main girders together.</figcaption>
       </figure>
     </div>
   </div>
@@ -275,19 +325,19 @@ from ahod import (
   <div class="wrap">
     <div class="head">
       <h2>There is no single best&nbsp;bridge</h2>
-      <p class="lead">The cheapest design is often not the greenest. NSGA-II, a multi-objective genetic algorithm, finds the designs that nothing else beats on both cost and carbon. The engineer picks from those.</p>
+      <p class="lead">NSGA-II, a multi-objective genetic algorithm, searches tens of thousands of designs for the ones that nothing else beats on both cost and carbon. Close behind them are bridges with other spans and girders. The engineer picks.</p>
     </div>
     <div class="chart">
-      <div class="key"><span><i style="background:#f0b061"></i>Best trade-offs</span><span><i style="background:#a58a6c"></i>Other designs that pass every check</span></div>
-      <div><svg id="front" role="img" aria-label="Scatter chart of cost against embodied carbon for a 14 m, two-lane bridge. The best trade-offs sit at the lower left; the table below lists them."></svg></div>
+      <div class="key"><span><i style="background:#f0b061"></i>Best trade-offs</span><span><i style="border:2.5px solid #f0b061"></i>Near-best options</span><span><i style="background:#a58a6c"></i>Others that pass every check</span></div>
+      <div><svg id="front" role="img" aria-label="Scatter chart of cost against embodied carbon for a 50 m, three-lane bridge. The best trade-offs sit at the lower left, with near-best options above them; the table below lists them all."></svg></div>
       <p class="read" id="frontRead" aria-live="polite"></p>
-      <label style="display:grid;gap:10px;font-size:15px;color:#e9dcc6">Move from cheapest to greenest
+      <label style="display:grid;gap:10px;font-size:15px;color:#e9dcc6">Step through the options, cheapest first
         <input type="range" id="frontPick" min="0" max="5" step="1" style="width:100%;accent-color:#f0b061;height:28px;margin:0"></label>
-      <details><summary>Show the best trade-offs as a table</summary>
-        <div class="scroll"><table><thead><tr><th>Cost</th><th>CO₂e</th><th>Main girder</th><th>Concrete</th><th>Steel</th></tr></thead><tbody id="frontRows"></tbody></table></div>
+      <details><summary>Show the options as a table</summary>
+        <div class="scroll"><table><thead><tr><th>Option</th><th>Cost</th><th>CO₂e</th><th>Spans</th><th>Girders</th><th>Cross-girders</th><th>Girder size</th><th>Concrete</th><th>Steel</th></tr></thead><tbody id="frontRows"></tbody></table></div>
       </details>
     </div>
-    <p style="font-size:15px;color:#cdb99c;margin-top:14px">Output of the live optimizer for a 14&nbsp;m, two-lane, single-span bridge.</p>
+    <p style="font-size:15px;color:#cdb99c;margin-top:14px">Output of the live optimizer for a 50&nbsp;m, three-lane bridge.</p>
     <div class="go">
       <a class="button" href="optimizer/">Run it on your own bridge</a>
       <p>It runs in your browser, on a phone or a computer, and takes a few seconds.</p>
@@ -367,6 +417,15 @@ from ahod import (
       <p class="lead">Our greatest thanks to Dr. Khaled Nassar, Dr. May Haggag and Eng.&nbsp;Kareem AbdelHady.</p>
     </div>
     <div class="go"><a class="button" href="optimizer/">Open the optimizer</a></div>
+    <section class="contact" id="contact" aria-labelledby="contactTitle">
+      <h3 id="contactTitle">Contact us</h3>
+      <ul>
+        <li><strong>Ahmed Tawfik</strong><a href="mailto:ahmedamrtawfik@aucegypt.edu">ahmedamrtawfik@aucegypt.edu</a></li>
+        <li><strong>Ali Mohamed</strong><a href="mailto:alymsamir4@aucegypt.edu">alymsamir4@aucegypt.edu</a></li>
+        <li><strong>Carla Farah</strong><a href="mailto:carlafarah@aucegypt.edu">carlafarah@aucegypt.edu</a></li>
+        <li><strong>Jana Refaie</strong><a href="mailto:janarefaie@aucegypt.edu">janarefaie@aucegypt.edu</a></li>
+      </ul>
+    </section>
     <details>
       <summary>References</summary>
       <ul class="refs">
@@ -392,7 +451,13 @@ from ahod import (
 </section>
 
 </main>
-<script src="assets/front.js"></script>
-<script src="assets/site.js"></script>
+
+<dialog class="viewer" id="viewer" aria-label="Enlarged figure">
+  <form method="dialog"><button class="button">Close</button></form>
+  <div class="pan" tabindex="0"><img alt=""></div>
+  <p></p>
+</dialog>
+<script src="assets/front.js?v=2"></script>
+<script src="assets/site.js?v=3"></script>
 </body>
 </html>

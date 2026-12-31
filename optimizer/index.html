@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
-   THEMES — "paper" (Pearl Jubilee drafting sheet) · "blueprint" (cyanotype)
+   THEMES — "paper" (light drafting sheet) · "dark" (walnut, matches the research site)
    ========================================================================== */
 :root {
   --bg:        #F4ECD8;
@@ -33,28 +33,36 @@
   --conc:      rgba(82,59,40,0.10);
   --asph:      rgba(34,26,18,0.55);
   --steel:     #C0392B;
+  --btn:       #523B28;
+  --btn-ink:   #F4ECD8;
+  --tight:     #E0A020;
+  color-scheme: light;
 }
-:root[data-theme="blueprint"] {
-  --bg:        #0C1A26;
-  --bg-2:      #071119;
-  --surface:   rgba(255,255,255,0.035);
-  --surface-2: rgba(255,255,255,0.05);
-  --ink:       #E4F0F8;
-  --ink-2:     #8FAEC4;
-  --struct:    #7FC4EC;
-  --tan:       #17303F;
-  --line:      #2C5670;
-  --line-2:    #1E4157;
-  --cost:      #FF8E7A;
-  --carbon:    #63E0A6;
-  --grid:      rgba(127,196,236,0.11);
-  --grain:     rgba(127,196,236,0.030);
-  --shadow:    0 1px 2px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.45);
-  --lift:      0 12px 30px rgba(0,0,0,0.55);
-  --focus:     #63E0A6;
-  --conc:      rgba(127,196,236,0.10);
-  --asph:      rgba(228,240,248,0.30);
-  --steel:     #FF8E7A;
+:root[data-theme="dark"] {
+  --bg:        #2B170D;
+  --bg-2:      #211007;
+  --surface:   #351E12;
+  --surface-2: #3E2517;
+  --ink:       #F8EFE0;
+  --ink-2:     #D6BFA1;
+  --struct:    #F3D3A2;
+  --tan:       #6B4A33;
+  --line:      #7D5B41;
+  --line-2:    #5B3E2B;
+  --cost:      #FF7A5C;
+  --carbon:    #45BFA0;
+  --grid:      rgba(243,211,162,0.13);
+  --grain:     transparent;
+  --shadow:    0 1px 2px rgba(0,0,0,0.30), 0 10px 30px rgba(0,0,0,0.28);
+  --lift:      0 12px 30px rgba(0,0,0,0.42);
+  --focus:     #45BFA0;
+  --conc:      rgba(243,211,162,0.12);
+  --asph:      rgba(248,239,224,0.34);
+  --steel:     #FF7A5C;
+  --btn:       #E0A15C;
+  --btn-ink:   #2A1508;
+  --tight:     #F2B84B;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -122,28 +130,40 @@ h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
 .icon-btn:hover { border-color: var(--struct); color: var(--struct); background: var(--surface-2); }
 
 /* ==========================================================================
-   COMMAND BAR (sticky)
+   TOP BAR (sticky): the way back, the run controls, the run status
    ========================================================================== */
 .command {
   position: sticky; top: 0; z-index: 50;
-  margin: 0 0 26px; padding: 14px 18px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(10px) saturate(1.2);
-  border: 1px solid var(--line); border-radius: 2px;
-  box-shadow: var(--shadow);
-  display: grid; grid-template-columns: auto auto 1fr auto; gap: 14px; align-items: center;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
+  border-bottom: 1px solid var(--line); box-shadow: var(--shadow);
 }
-@media (max-width: 860px) { .command { grid-template-columns: 1fr 1fr; } .command .cmd-status { grid-column: 1/-1; } }
+.command .in {
+  max-width: 1320px; margin: 0 auto; min-height: 60px;
+  padding: 9px max(32px, env(safe-area-inset-right)) 9px max(32px, env(safe-area-inset-left));
+  display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 12px 14px; align-items: center;
+}
+.back {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 18px 0 14px;
+  background: var(--tan); color: var(--ink); border: 1.5px solid var(--struct); border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; letter-spacing: .01em;
+  text-decoration: none; white-space: nowrap; transition: background .18s, color .18s;
+}
+.back::before { content: "‹"; font-size: 21px; line-height: 1; margin-top: -3px; }
+.back:hover { background: var(--struct); color: var(--bg); }
+.command button { padding: 0 20px; min-height: 42px; }
+.leave { margin: 44px 0 0; text-align: center; }
 
 button {
   font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase; padding: 14px 26px;
-  border: 1px solid var(--struct); background: var(--struct); color: var(--bg);
+  border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink);
   cursor: pointer; transition: all .18s; border-radius: 2px;
 }
 button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); box-shadow: var(--lift); }
 button:active:not(:disabled) { transform: translateY(0); }
-button:disabled { opacity: .42; cursor: not-allowed; transform: none; box-shadow: none; }
+button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+button.danger:disabled { opacity: 1; border-color: var(--line); color: var(--ink-2); }
 button.ghost { background: transparent; color: var(--struct); }
 button.ghost:hover:not(:disabled) { background: var(--struct); color: var(--bg); filter: none; }
 button.danger { border-color: var(--cost); background: transparent; color: var(--cost); }
@@ -316,7 +336,9 @@ input[type="range"]::-moz-range-thumb {
 .dcell.flag { background: color-mix(in srgb, var(--cost) 12%, var(--surface-2)); }
 .dcell.flag .dv { color: var(--cost); }
 
-.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.layout-row { grid-column: 1/-1; }
+.layout-row .grid { margin-top: 14px; }
 
 /* ==========================================================================
    RESULTS — scenario cards
@@ -325,46 +347,33 @@ input[type="range"]::-moz-range-thumb {
 .results.shown { display: block; animation: rise .45s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 8px; }
-@media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+.opt-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 16px; }
+.opt-bar .lab { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-2); margin-right: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; margin-bottom: 8px; }
 .card {
-  background: var(--surface-2); border: 1px solid var(--line); padding: 20px 22px 22px;
-  border-radius: 2px; position: relative; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--line); border-top: 4px solid var(--line);
+  padding: 13px 16px 14px; border-radius: 2px; position: relative; cursor: pointer; min-width: 0;
   transition: transform .2s, box-shadow .2s, border-color .2s;
 }
 .card:hover { transform: translateY(-2px); box-shadow: var(--lift); }
-.card.k-cost   { border-top: 4px solid var(--cost); }
-.card.k-pref   { border-top: 4px solid var(--struct); }
-.card.k-carbon { border-top: 4px solid var(--carbon); }
+.card.best { border-top-color: var(--struct); }
+.card.k-cost { border-top-color: var(--cost); }
+.card.k-carbon { border-top-color: var(--carbon); }
 .card.active { box-shadow: 0 0 0 2px var(--struct), var(--lift); }
-.card .sc-tag {
-  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.card h3 {
-  font-weight: 700; font-variation-settings: "opsz" 32; font-size: 21px;
-  color: var(--struct); margin: 0 0 14px; letter-spacing: -.015em;
-}
-.card h3 em { font-style: italic; font-weight: 400; }
-.bigmetric { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; }
-.bigmetric .k {
-  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--ink-2);
-}
-.bigmetric .v { font-weight: 700; font-size: 23px; color: var(--struct); letter-spacing: -.01em; }
-.delta { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .04em; }
-.delta.up { color: var(--cost); } .delta.down { color: var(--carbon); } .delta.zero { color: var(--ink-2); }
-.metric {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  padding: 5px 0; border-bottom: 1px dotted var(--line-2); font-size: 13.5px;
-}
-.metric:last-child { border-bottom: none; }
-.metric .k {
-  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .09em;
-  text-transform: uppercase; color: var(--ink-2);
-}
-.metric .v { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12.5px; color: var(--ink); text-align: right; }
+.card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-2); }
+.card .kind { font-weight: 700; padding: 3px 7px; border-radius: 2px; border: 1px solid var(--line); }
+.card.best .kind { background: var(--struct); border-color: var(--struct); color: var(--bg); }
+.card .price { font-weight: 700; font-size: 25px; line-height: 1.1; letter-spacing: -.015em; color: var(--struct); margin-top: 11px; }
+.card .co2 { font-weight: 700; font-size: 17px; color: var(--ink); margin-top: 2px; }
+.card .co2 small { font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 10.5px; color: var(--ink-2); }
+.card .why { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.5; color: var(--ink-2); min-height: 3em; margin-top: 5px; }
+.card .why b { color: var(--ink); font-weight: 700; }
+.card svg { display: block; width: 100%; height: 44px; margin: 6px 0 7px; }
+.card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.card dt { color: var(--ink-2); } .card dd { margin: 0; text-align: right; color: var(--ink); font-weight: 500; }
+.sheet-main { min-width: 0; }
+.specs { margin-top: 18px; grid-template-columns: repeat(2, 1fr); }
+.specs .dv { font-size: 16px; }
 
 /* ==========================================================================
    CHART CARDS
@@ -387,7 +396,7 @@ svg.chart { width: 100%; height: auto; display: block; font-family: 'JetBrains M
   padding: 7px 12px; font-size: 10px; letter-spacing: .1em; font-weight: 500;
 }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--struct); color: var(--bg); font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); font-weight: 700; }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--conc); transform: none; box-shadow: none; filter: none; }
 
 .tooltip {
@@ -438,12 +447,12 @@ svg.chart { width: 100%; height: auto; display: block; font-family: 'JetBrains M
   width: 1px; background: var(--ink-2);
 }
 .dcr.ok   > .dcr-track > i { background: var(--carbon); }
-.dcr.tight> .dcr-track > i { background: linear-gradient(90deg, var(--carbon), #E0A020); }
+.dcr.tight> .dcr-track > i { background: linear-gradient(90deg, var(--carbon), var(--tight)); }
 .dcr.over > .dcr-track > i { background: var(--cost); }
 .dcr.over .dcr-val { color: var(--cost); }
 
 /* quantities */
-.qbar { display: flex; height: 26px; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; margin: 6px 0 10px; }
+.qbar { display: flex; gap: 2px; background: var(--surface-2); height: 26px; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; margin: 6px 0 10px; }
 .qbar > i { display: block; transition: width .5s cubic-bezier(.22,1,.36,1); position: relative; }
 .qlegend { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 5px 14px; }
 .qrow { display: flex; align-items: baseline; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-2); }
@@ -466,8 +475,8 @@ table.pareto td { padding: 6px 10px; border-bottom: 1px dotted var(--line-2); wh
 table.pareto tbody tr { cursor: pointer; transition: background .12s; }
 table.pareto tbody tr:hover { background: var(--conc); }
 table.pareto tr.sel td { background: color-mix(in srgb, var(--struct) 16%, transparent); font-weight: 700; }
-table.pareto tr.minc  td:nth-child(2) { color: var(--cost); font-weight: 700; }
-table.pareto tr.minco2 td:nth-child(3) { color: var(--carbon); font-weight: 700; }
+table.pareto tr.minc  td:nth-child(3) { color: var(--cost); font-weight: 700; }
+table.pareto tr.minco2 td:nth-child(4) { color: var(--carbon); font-weight: 700; }
 .tag-pill {
   font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em;
   padding: 2px 6px; border-radius: 2px; border: 1px solid currentColor; text-transform: uppercase;
@@ -494,8 +503,6 @@ footer {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.back { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
-.back:hover { color: var(--struct); border-color: var(--struct); }
 .chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 @media (max-width: 700px) {
   .wrap { padding: 24px max(14px, env(safe-area-inset-right)) 72px max(14px, env(safe-area-inset-left)); }
@@ -508,12 +515,23 @@ footer {
   input[type="number"], input[type="text"], select { font-size: 16px; }
   .grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 18px 16px; }
   #refGrid { grid-template-columns: 1fr; }
-  .command { padding: 10px 12px; gap: 10px; }
-  .command > button { padding: 12px 10px; }
-  .cmd-status { flex-wrap: wrap; }
+  .command .in { grid-template-columns: 1fr auto auto; gap: 7px 8px; padding: 8px max(12px, env(safe-area-inset-right)) 7px max(12px, env(safe-area-inset-left)); }
+  .command .cmd-status { grid-column: 1/-1; grid-row: 2; }
+  .back { justify-self: start; padding: 0 12px 0 10px; font-size: 11.5px; letter-spacing: -.02em; }
+  .command button { padding: 0 13px; font-size: 11.5px; letter-spacing: .04em; }
+  .command .long { display: none; }
+  .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { padding: 11px 11px 12px; }
+  .card .price { font-size: 21px; } .card .co2 { font-size: 15px; }
+  .card dl { font-size: 10px; gap: 3px 4px; letter-spacing: -.02em; } .card dd { white-space: nowrap; }
+  .layout-row .grid { grid-template-columns: 1fr; }
+  .sheet-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .sheet-tabs button { min-width: 0; padding-inline: 4px; letter-spacing: 0; font-size: 10.5px; white-space: normal; }
+  .icon-btn, .seg button { min-height: 42px; }
+  .specs { grid-template-columns: 1fr 1fr; }
   #tradeBadge { white-space: normal; display: inline-block; line-height: 1.7; }
   .cmd-status .txt { white-space: normal; }
-  .cmd-status .badge, .meters { display: none; }
+  .meters { display: none; }
   .slider-row { grid-template-columns: 1fr 1fr; gap: 12px; }
   .slider-row input { grid-column: 1/-1; grid-row: 2; }
   .slider-row .slider-label:last-child { text-align: right; }
@@ -523,8 +541,12 @@ footer {
   .seg button { flex: 1; padding: 11px 4px; letter-spacing: .04em; }
 }
 
+@media (min-width: 701px) and (max-width: 1000px) { .meters { display: none; } .command .long { display: none; } .command .in { grid-template-columns: auto 1fr auto auto; } }
 @media (max-height: 500px) {
-  .command { position: static; }
+  .command .in { grid-template-columns: auto 1fr auto auto; min-height: 0; padding-block: 5px; }
+  .command .cmd-status { grid-column: 2; grid-row: 1; }
+  .command .cmd-status .txt { white-space: nowrap; }
+  .command button, .back { min-height: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -533,12 +555,13 @@ footer {
 }
 
 /* ==========================================================================
-   PRINT — report mode
+   PRINT — report mode (always printed in the light colours, see beforeprint)
    ========================================================================== */
 @media print {
   @page { margin: 14mm; }
   body { background: #fff !important; color: #000; }
-  body::before, .command, .head-tools, .chips, .seg, .sheet-tabs, button { display: none !important; }
+  body::before, .command, .leave, .head-tools, .chips, .seg, .opt-bar, .sheet-tabs, button { display: none !important; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
   .wrap { max-width: none; padding: 0; }
   section, details.panel, .chart-card, .card, .sheet { break-inside: avoid; box-shadow: none; background: #fff; }
   details.panel > .body { display: block !important; }
@@ -548,37 +571,12 @@ footer {
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <!-- ================================================================== HEADER -->
-  <header>
-    <div class="head-top">
-      <div>
-        <div class="eyebrow"><a class="back" href="../">← The research</a> <span class="dot">·</span> RC&nbsp;BRIDGE&nbsp;DESIGN <span class="dot">·</span> NSGA-II <span class="dot">·</span> AASHTO&nbsp;LRFD</div>
-        <h1>Multi-Objective <em>Bridge Deck</em><br/>Optimization</h1>
-      </div>
-      <div class="head-tools">
-        <button class="icon-btn" id="themeBtn" title="Toggle drafting paper / blueprint (T)">◐ Blueprint</button>
-        <button class="icon-btn" id="printBtn" title="Print report (P)">⎙ Report</button>
-      </div>
-    </div>
-    <p class="lede">
-      Minimize <strong>cost</strong> and <strong>embodied carbon</strong> simultaneously across
-      concrete grade, steel grade and section geometry, using a non-dominated sorting genetic
-      algorithm. Every design on the front is a fully checked AASHTO LRFD section — the front
-      itself is the answer, and the slider only chooses <em>where on it you prefer to stand</em>.
-    </p>
-  </header>
-
-  <!-- ================================================================== COMMAND BAR -->
-  <div class="command" role="region" aria-label="Run controls">
-    <button id="runBtn" title="Run the optimizer (Enter)">▶&nbsp; Run NSGA-II</button>
-    <button class="danger sm" id="cancelBtn" disabled title="Stop the current run (Esc)">■ Stop</button>
+<div class="command" role="region" aria-label="Navigation and run controls">
+  <div class="in">
+    <a class="back" href="../">Back to the research</a>
     <div class="cmd-status" aria-live="polite">
       <span id="spin" hidden><span class="spinner"></span></span>
-      <span class="txt" id="runStatus">idle · awaiting input</span>
-      <span class="badge" id="engineBadge">engine: —</span>
-      <span class="badge" id="seedBadge">seed: —</span>
+      <span class="txt" id="runStatus">ready</span>
     </div>
     <div class="meters">
       <div class="meter-row">
@@ -586,31 +584,75 @@ footer {
         <div class="meter gen"><i id="mGen"></i></div>
       </div>
       <div class="meter-row">
-        <span class="meter-lab">stall</span>
+        <span class="meter-lab" id="mStagLab">stall</span>
         <div class="meter stag"><i id="mStag"></i></div>
       </div>
     </div>
+    <button id="runBtn" title="Run the optimizer (Enter)">▶&nbsp;Run<span class="long"> NSGA-II</span></button>
+    <button class="danger" id="cancelBtn" disabled title="Stop the current run (Esc)">■&nbsp;Stop</button>
   </div>
+</div>
+<div class="wrap">
+
+  <!-- ================================================================== HEADER -->
+  <header>
+    <div class="head-top">
+      <div>
+        <div class="eyebrow">RC&nbsp;BRIDGE&nbsp;DESIGN <span class="dot">·</span> NSGA-II <span class="dot">·</span> AASHTO&nbsp;LRFD</div>
+        <h1>Multi-Objective <em>Bridge Deck</em><br/>Optimization</h1>
+      </div>
+      <div class="head-tools">
+        <button class="icon-btn" id="themeBtn" title="Switch between light and dark (T)">◐ Dark</button>
+        <button class="icon-btn" id="printBtn" title="Print report (P)">⎙ Report</button>
+      </div>
+    </div>
+    <p class="lede">
+      Minimize <strong>cost</strong> and <strong>embodied carbon</strong> together, across bridge layout,
+      concrete grade, steel grade and section sizes, using a non-dominated sorting genetic algorithm.
+      Every option it returns is a fully checked AASHTO LRFD design. It gives you the designs nothing else
+      beats, and the closest alternatives, so <em>the choice stays yours</em>.
+    </p>
+  </header>
 
   <!-- ================================================================== §01 PRIMARY -->
   <section>
     <div class="sec-num">§ 01 · PRIMARY INPUTS</div>
     <h2>Bridge geometry &amp; preference <span class="meta">required</span></h2>
     <p class="sec-desc">
-      Three inputs drive the whole run. Lane count sets the deck width and therefore the number of
-      main girders; the weight slider biases which front member is recommended without restricting
-      the search. Derived geometry updates as you type.
+      Length and lanes describe your bridge. The search then picks the number of spans, girders and
+      cross-girders along with every size, unless you fix them here. The slider sets which best trade-off
+      is selected first, without restricting the search.
     </p>
     <div class="grid">
       <div class="field">
         <label class="field-label" for="bridgeLength">Bridge Length <span class="unit">m</span></label>
         <input type="number" id="bridgeLength" value="50" min="10" max="120" step="1" />
-        <div class="hint">spans auto-set ≈ 1 per 10&nbsp;m</div>
+        <div class="hint">10 to 120&nbsp;m</div>
       </div>
       <div class="field">
         <label class="field-label" for="numLanes">Number of Lanes <span class="unit">—</span></label>
         <input type="number" id="numLanes" value="3" min="1" max="6" step="1" />
-        <div class="hint">drives width → girder count</div>
+        <div class="hint">sets the deck width</div>
+      </div>
+      <div class="layout-row">
+        <div class="field-group-header">Bridge layout</div>
+        <div class="grid">
+          <div class="field">
+            <label class="field-label" for="fixSpans">Spans</label>
+            <select id="fixSpans"></select>
+            <div class="hint" id="hintSpans"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fixGirders">Main girders</label>
+            <select id="fixGirders"></select>
+            <div class="hint" id="hintGirders"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fixXg">Cross-girders per span</label>
+            <select id="fixXg"></select>
+            <div class="hint" id="hintXg"></div>
+          </div>
+        </div>
       </div>
 
       <div class="slider-block">
@@ -623,7 +665,7 @@ footer {
         <div class="wreadout">
           w<sub>cost</sub> = <span id="wCostVal">0.50</span> &nbsp;/&nbsp;
           w<sub>carbon</sub> = <span id="wCarbonVal">0.50</span>
-          <span style="color:var(--ink-2)">&nbsp; · &nbsp;re-picks the recommendation live, no re-run needed</span>
+          <span style="color:var(--ink-2)">&nbsp; · &nbsp;updates the selection live, no re-run needed</span>
         </div>
       </div>
 
@@ -681,9 +723,10 @@ footer {
     <div class="body">
       <p class="sec-desc">
         NSGA-II controls. Larger populations explore more thoroughly at the cost of runtime;
-        the stagnation limit terminates early once the front stops improving. The
+        the stagnation limit ends the search once the front stops improving, and a short refinement then
+        improves the best design found for each bridge layout. The
         <em>seed</em> makes any run bit-for-bit reproducible — quote it in your thesis and the
-        exact same front comes back.
+        exact same options come back.
       </p>
       <div class="chips">
         <button class="icon-btn" data-preset="quick">⚡ Quick sweep · 120×120</button>
@@ -729,12 +772,14 @@ footer {
         <div class="field">
           <label class="field-label" for="seed">Random Seed <span class="unit">reproducibility</span></label>
           <input type="number" id="seed" value="20260725" min="1" max="4294967295" step="1" />
-          <div class="constraint">Same seed + same inputs ⇒ identical front. Dice button randomizes.</div>
+          <div class="constraint">Same seed + same inputs ⇒ identical options. Dice button randomizes.</div>
         </div>
       </div>
       <div class="chips">
         <button class="icon-btn" id="diceBtn">⚄ New random seed</button>
         <button class="icon-btn" id="linkBtn">⚯ Copy reproducible link</button>
+        <span class="badge" id="seedBadge">seed: —</span>
+        <span class="badge" id="engineBadge">engine: —</span>
       </div>
     </div>
   </details>
@@ -761,13 +806,21 @@ footer {
   <div class="results" id="results">
 
     <section>
-      <div class="sec-num">§ 05 · RECOMMENDATIONS</div>
-      <h2>Three anchors on the front <span class="meta">click a card to inspect it</span></h2>
+      <div class="sec-num">§ 05 · OPTIONS</div>
+      <h2><span id="optCount">Options</span> to compare <span class="meta">select one to inspect it</span></h2>
       <p class="sec-desc">
-        The cost-minimizing end, the carbon-minimizing end, and the member your preference weight
-        selects. Percentages are measured against the currently selected design, so you can read the
-        real price of carbon along this front.
+        <em>Best trade-off</em> means no other design found is better on both cost and carbon.
+        <em>Near-best</em> designs are within 10% of the lowest cost and the lowest carbon, and differ in
+        layout or in at least two main sizes, so you can weigh what the numbers leave out. Percentages
+        compare each option with the lowest cost and the lowest carbon found.
       </p>
+      <div class="opt-bar">
+        <div><span class="lab" id="sortLab">Sort by</span><div class="seg" role="group" aria-labelledby="sortLab">
+          <button data-osort="cost" aria-pressed="true">COST</button>
+          <button data-osort="carbon" aria-pressed="false">CARBON</button>
+          <button data-osort="layout" aria-pressed="false">LAYOUT</button>
+        </div></div>
+      </div>
       <div class="cards" id="cards"></div>
       <div class="chips">
         <span class="badge" id="tradeBadge"></span>
@@ -778,22 +831,22 @@ footer {
       <div class="sec-num">§ 06 · PARETO FRONT</div>
       <h2>Cost vs. embodied carbon <span class="meta">non-dominated trade-off</span></h2>
       <p class="sec-desc">
-        Each marker is a feasible, fully code-checked design that nothing else beats on both
-        objectives at once. Click or arrow-key through them — the drafting sheet below redraws to
-        the design you land on. A fully converged population collapses onto the front itself; if
-        you stop a run early, the surviving dominated designs appear as faint markers behind it.
+        Filled markers are the best trade-offs, joined by a line. Rings are the near-best options, and the
+        faint dots are other designs that passed every check. Click a marker or use the arrow keys, and the
+        drafting sheet below redraws to the design you land on.
       </p>
       <div class="chart-card">
         <div class="chart-head">
           <div>
             <h3>Trade-off curve</h3>
-            <div class="sub">USD vs. kgCO<sub>2</sub>e · <span class="kbd">←</span> <span class="kbd">→</span> to walk the front</div>
+            <div class="sub">USD vs. kgCO<sub>2</sub>e · <span class="kbd">←</span> <span class="kbd">→</span> to step through the options</div>
           </div>
           <div class="legend">
-            <span><i style="background:var(--cost)"></i>min cost</span>
-            <span><i style="background:var(--struct)"></i>preference</span>
-            <span><i style="background:var(--carbon)"></i>min carbon</span>
-            <span id="legDom" hidden><i style="background:var(--line);opacity:.6"></i>dominated</span>
+            <span><i style="background:var(--cost)"></i>lowest cost</span>
+            <span><i style="background:var(--carbon)"></i>lowest carbon</span>
+            <span><i style="background:var(--struct)"></i>best trade-off</span>
+            <span id="legNear"><i style="border:2px solid var(--struct)"></i>near-best</span>
+            <span id="legDom" hidden><i style="background:var(--ink-2);opacity:.45"></i>also passes</span>
           </div>
         </div>
         <div class="chart-scroll"><svg class="chart" id="paretoChart" viewBox="0 0 760 470" preserveAspectRatio="xMidYMid meet"
@@ -811,7 +864,7 @@ footer {
         which is what an efficient optimum should look like.
       </p>
       <div class="sheet-wrap">
-        <div class="sheet">
+        <div class="sheet-main"><div class="sheet">
           <div class="sheet-tabs" role="group" aria-label="Drawing views">
             <button data-view="section" aria-pressed="true">▤ Deck cross-section</button>
             <button data-view="bent" aria-pressed="false">⊥ Pier bent</button>
@@ -827,6 +880,7 @@ footer {
             <button class="icon-btn sm" id="svgBtn" style="padding:4px 9px">↓ SVG</button>
           </div>
         </div>
+        <div class="derived specs" id="specs"></div></div>
 
         <div style="display:flex;flex-direction:column;gap:18px">
           <div class="chart-card" style="margin:0">
@@ -852,7 +906,8 @@ footer {
         Best-of-front for each objective, plus the exact 2-D <em>hypervolume</em> of the front against
         a reference point fixed at initialization. Hypervolume is the honest convergence measure:
         it rises when the front pushes outward <em>or</em> spreads, and flattening means genuinely
-        converged rather than merely stuck on one endpoint.
+        converged rather than merely stuck on one endpoint. The refinement that follows the last generation
+        can still improve on the values drawn here.
       </p>
       <div class="chart-card">
         <div class="chart-head">
@@ -872,11 +927,11 @@ footer {
     </section>
 
     <section>
-      <div class="sec-num">§ 09 · PARETO TABLE</div>
-      <h2>All non-dominated designs <span class="meta" id="tblMeta"></span></h2>
+      <div class="sec-num">§ 09 · TABLE</div>
+      <h2>Every option in numbers <span class="meta" id="tblMeta"></span></h2>
       <p class="sec-desc">Click any header to sort, any row to select. Export carries the full run manifest.</p>
       <div class="chips" style="margin:0 0 14px">
-        <button class="icon-btn" id="csvBtn">↓ Pareto CSV</button>
+        <button class="icon-btn" id="csvBtn">↓ Options CSV</button>
         <button class="icon-btn" id="jsonBtn">↓ Full run JSON</button>
       </div>
       <div class="table-scroll">
@@ -886,12 +941,14 @@ footer {
 
   </div>
 
+  <p class="leave"><a class="back" href="../">Back to the research</a></p>
+
   <footer>
     NSGA-II · Deb et&nbsp;al. 2002 &nbsp;·&nbsp; AASHTO LRFD Bridge Design Specifications<br/>
     <span id="footManifest">no run yet</span><br/>
     <span style="opacity:.7">
       <span class="kbd">Enter</span> run &nbsp; <span class="kbd">Esc</span> stop &nbsp;
-      <span class="kbd">←</span><span class="kbd">→</span> walk front &nbsp;
+      <span class="kbd">←</span><span class="kbd">→</span> step through options &nbsp;
       <span class="kbd">T</span> theme &nbsp; <span class="kbd">P</span> report
     </span>
   </footer>
@@ -932,24 +989,54 @@ const STEEL_DATA    = { 280:[0.88,1.85], 355:[0.97,1.94], 400:[1.06,2.02],
 const STEEL_DENSITY = 7850.0;
 
 /* ---- decision variables (single source of truth for the §04 reference) ---- */
+const steps = (a, b, d) => { const o = []; for (let v = a; v <= b; v += d) o.push(v); return o; };
 const CHOICES = [
   { key:'fc',     label:"f'c — concrete grade",        unit:'MPa', values:[30,35,40,50],
     note:'AASHTO normal-weight' },
   { key:'fy',     label:'fy — steel grade',            unit:'MPa', values:[280,355,400,420,460,550],
     note:'ASTM A615' },
-  { key:'h_mg',   label:'h_mg — main girder depth',    unit:'mm',  values:[800,900,1000,1200,1400,1600,1800,2000,2400,2800] },
-  { key:'b_mg',   label:'b_mg — main girder width',    unit:'mm',  values:[300,350,400,500] },
-  { key:'ts',     label:'ts — deck slab thickness',    unit:'mm',  values:[175,200,225,250,275,300] },
-  { key:'h_xg_f', label:'h_xg/h_mg — X-girder factor', unit:'—',   values:[0.50,0.65,0.75],
+  { key:'h_mg',   label:'h_mg — main girder depth',    unit:'mm',  values:steps(800,2800,100) },
+  { key:'b_mg',   label:'b_mg — main girder width',    unit:'mm',  values:steps(300,500,50) },
+  { key:'ts',     label:'ts — deck slab thickness',    unit:'mm',  values:steps(175,300,25) },
+  { key:'h_xg_f', label:'h_xg/h_mg — X-girder factor', unit:'—',   values:[0.50,0.55,0.60,0.65,0.70,0.75],
     note:'product rounded up to nearest 50 mm' },
   { key:'b_xg',   label:'b_xg — X-girder width',       unit:'mm',  values:[250,300,350] },
-  { key:'pier_b', label:'pier_b — pier width',         unit:'mm',  values:[800,1000,1200,1400] },
-  { key:'beam_h', label:'beam_h — frame beam depth',   unit:'mm',  values:[1200,1400,1600,1800] },
-  { key:'dias',   label:'Ø — primary bar diameter',    unit:'mm',  values:[16,20,25,32],
+  { key:'pier_b', label:'pier_b — pier width',         unit:'mm',  values:steps(800,1400,100) },
+  { key:'beam_h', label:'beam_h — frame beam depth',   unit:'mm',  values:steps(1200,1800,100) },
+  { key:'dias',   label:'Ø — primary bar diameter',    unit:'mm',  values:[16,18,20,22,25,28,32],
     note:'used for X-girders, piers and frame beams; main girder, slab and cantilever bars are auto-sized from the 9-size table below' },
 ];
 const CHOICE_BOUNDS = CHOICES.map(c => c.values.length);
-const DESIGN_SPACE_SIZE = CHOICE_BOUNDS.reduce((a,b) => a*b, 1);
+const SIZE_SPACE = CHOICE_BOUNDS.reduce((a,b) => a*b, 1);
+const N_SIZE = CHOICES.length;      // genes after these pick the layout: spans, girders, X-girders
+
+/* ---- bridge layout ------------------------------------------------------------
+   The rule of thumb gives a starting layout; the search may move one step either
+   side of it. A value fixed by the user removes that choice. Everything that
+   needs a layout (solver, inputs panel, drawings, exports) goes through here. */
+const XG_CHOICES = [2,3,4,5,6,8,10];
+const XG_MAX_SPACING = 6000;        // mm
+const GIRDERS_MAX = 6;
+function layoutSpace(IN) {
+  const s0 = Math.max(1, Math.round(IN.bridge_length_mm/10000));
+  const g0 = Math.min(5, Math.max(2, Math.round(IN.total_width_m/3.5)));
+  const spans   = IN.fix_spans   ? [IN.fix_spans]   : [s0-1, s0, s0+1].filter(n => n >= 1);
+  const girders = IN.fix_girders ? [IN.fix_girders] : [g0-1, g0, g0+1].filter(n => n >= 2 && n <= GIRDERS_MAX);
+  const least = Math.ceil(IN.bridge_length_mm/Math.max(...spans)/XG_MAX_SPACING - 1e-9);
+  const xg = IN.fix_xg ? [IN.fix_xg] : XG_CHOICES.filter(n => n >= least);
+  return { s0, g0, spans, girders, xg: xg.length ? xg : [least] };
+}
+function layoutOf(IN, spans, girders, xgWanted) {
+  const sp = IN.bridge_length_mm/spans;
+  const Ls = Math.ceil(IN.total_width_m*1000/girders/100 - 1e-6)*100;
+  const xg = Math.max(xgWanted, Math.ceil(sp/XG_MAX_SPACING - 1e-9));
+  return Object.assign({}, IN, {
+    num_spans: spans, num_main_girders: girders, num_secondary_beams: xg,
+    main_girder_spacing_mm: Ls, cantilever_length_mm: Ls/2,
+    secondary_beam_spacing_mm: sp/xg,
+    deck_width_m: Ls*girders/1000, span_length_m: sp/1000,
+  });
+}
 
 const BAR_ORDER = [10,12,16,18,20,22,25,28,32];
 const BAR_TABLE = {}; BAR_ORDER.forEach(d => { BAR_TABLE[d] = Math.PI*d*d/4; });
@@ -993,13 +1080,13 @@ const CONSTRAINTS = [
   { label:'Effective cantilever width E',expr:'max(2(Lc − 0.2), 0.5)', note:'m' },
 ];
 const DERIVED_RULES = [
-  { label:'Number of spans',        expr:'round(L / 10), min 1' },
+  { label:'Number of spans',        expr:'round(L / 10) ± 1, min 1', note:'chosen by the search unless you fix it' },
   { label:'Total deck width',       expr:'lanes × lane_w + 2·shoulder + 2×0.5 m' },
-  { label:'Number of main girders', expr:'clamp(round(W / 3.5), 2, 5)' },
+  { label:'Number of main girders', expr:'clamp(round(W / 3.5), 2, 5) ± 1, 2 to 6', note:'chosen by the search unless you fix it' },
   { label:'Main girder spacing Ls', expr:'W / n_g, rounded up to 100 mm' },
   { label:'Cantilever length Lc',   expr:'Ls / 2', note:'A-2 rule' },
   { label:'Span length',            expr:'L / n_spans' },
-  { label:'X-girders per span',     expr:'10, equally spaced along the span' },
+  { label:'X-girders per span',     expr:XG_CHOICES.join(', '), note:'equally spaced, never more than 6 m apart; chosen by the search unless you fix it' },
   { label:'Pier bents',             expr:'n_spans − 1', note:'none for a single span' },
 ];
 
@@ -1750,7 +1837,7 @@ function designBridge(genome, IN) {
    NSGA-II
    ========================================================================== */
 const randInt = n => Math.floor(RND()*n);
-const randomGenome = () => CHOICE_BOUNDS.map(b => randInt(b));
+const randomGenome = bounds => bounds.map(b => randInt(b));
 
 function dominates(a, b) {
   if (a.viol < b.viol - 1e-9) return true;
@@ -1811,15 +1898,143 @@ function crossover(p1, p2, pCx) {
   const point = 1 + randInt(p1.length - 1);
   return [p1.slice(0,point).concat(p2.slice(point)), p2.slice(0,point).concat(p1.slice(point))];
 }
-function mutate(g, pMut) {
+function mutate(g, pMut, bounds) {
   const out = g.slice();
-  for (let i = 0; i < out.length; i++) if (RND() < pMut) out[i] = randInt(CHOICE_BOUNDS[i]);
+  for (let i = 0; i < out.length; i++) if (RND() < pMut) out[i] = randInt(bounds[i]);
   return out;
 }
-function evaluate(g, IN) {
-  const r = designBridge(g, IN);
-  return { g, cost:r.cost, carbon:r.carbon, viol:r.viol,
-           feasible:r.feasible, info:r.info, rank:0, crowd:0 };
+
+/* One run's evaluator: resolves the layout genes, never designs the same bridge
+   twice, and keeps every design that passes all checks. */
+function makeEvaluator(IN) {
+  const space = layoutSpace(IN);
+  const bounds = CHOICE_BOUNDS.concat([space.spans.length, space.girders.length, space.xg.length]);
+  const layouts = new Map(), memo = new Map(), passed = [];
+  let evals = 0;
+  const layoutFor = g => {
+    const k = g[N_SIZE]*10000 + g[N_SIZE+1]*100 + g[N_SIZE+2];
+    let l = layouts.get(k);
+    if (!l) {
+      l = layoutOf(IN, space.spans[g[N_SIZE]], space.girders[g[N_SIZE+1]], space.xg[g[N_SIZE+2]]);
+      l.id = l.num_spans + '-' + l.num_main_girders + '-' + l.num_secondary_beams;
+      layouts.set(k, l);
+    }
+    return l;
+  };
+  const score = g => {
+    const key = g.join();
+    let r = memo.get(key);
+    if (!r) {
+      evals++;
+      const l = layoutFor(g), d = designBridge(g, l);
+      r = { g: g.slice(), cost:d.cost, carbon:d.carbon, viol:d.viol, feasible:d.feasible, lay:l.id };
+      memo.set(key, r);
+      if (r.feasible) passed.push(r);
+    }
+    return r;
+  };
+  return {
+    bounds, layoutFor, score, passed,
+    evals: () => evals,
+    seen: g => memo.has(g.join()),
+    member: g => Object.assign({ rank:0, crowd:0 }, score(g)),
+    full: r => {
+      const l = layoutFor(r.g), d = designBridge(r.g, l);
+      return { g:r.g, cost:d.cost, carbon:d.carbon, viol:d.viol, feasible:d.feasible, info:d.info, layout:l, lay:l.id };
+    },
+  };
+}
+
+/* Improve one design by changing one size at a time, two at a time when `pairs`
+   is set, and linked sizes together when it is 'groups', until nothing helps.
+   `val` is what to minimise. */
+const GROUPS = [[2, 5, 9], [2, 3, 5], [7, 8, 9]];   // girder depth, X-girder depth, bars · girder shape · bent
+function improve(ev, g0, val, pairs) {
+  const worth = r => r.feasible ? val(r) : 1e15*(1 + Math.min(r.viol, 1e6));
+  let best = ev.score(g0), bv = worth(best);
+  for (let pass = 0; pass < 12; pass++) {
+    const before = bv;
+    for (let i = 0; i < N_SIZE; i++) {
+      const g = best.g.slice();
+      for (let v = 0; v < ev.bounds[i]; v++) {
+        g[i] = v;
+        const r = ev.score(g), w = worth(r);
+        if (w < bv - 1e-6) { best = r; bv = w; }
+      }
+    }
+    if (bv < before) continue;
+    if (!pairs) break;
+    for (let i = 0; i < N_SIZE; i++) for (let j = i + 1; j < N_SIZE; j++) {
+      const g = best.g.slice();
+      for (let v = 0; v < ev.bounds[i]; v++) for (let u = 0; u < ev.bounds[j]; u++) {
+        g[i] = v; g[j] = u;
+        const r = ev.score(g), w = worth(r);
+        if (w < bv - 1e-6) { best = r; bv = w; }
+      }
+    }
+    if (bv < before) continue;
+    if (pairs !== 'groups') break;
+    for (const [i, j, k] of GROUPS) {
+      const g = best.g.slice();
+      for (let v = 0; v < ev.bounds[i]; v++) for (let u = 0; u < ev.bounds[j]; u++) for (let t = 0; t < ev.bounds[k]; t++) {
+        g[i] = v; g[j] = u; g[k] = t;
+        const r = ev.score(g), w = worth(r);
+        if (w < bv - 1e-6) { best = r; bv = w; }
+      }
+    }
+    if (bv >= before) break;
+  }
+  return best;
+}
+
+/* the designs in a list that nothing else in it beats on both objectives */
+function bestOf(list) {
+  const s = list.slice().sort((a,b) => a.cost - b.cost || a.carbon - b.carbon);
+  const out = []; let low = Infinity;
+  for (const p of s) if (p.carbon < low - 1e-6) { out.push(p); low = p.carbon; }
+  return out;
+}
+
+/* Up to OPTIONS_WANTED designs worth comparing: the best trade-offs that differ
+   from each other, then near-best designs that differ from everything already
+   chosen in layout, or in at least two main sizes. Other spans-and-girders
+   arrangements come before variations on one already shown. */
+const OPTIONS_WANTED = 12, NEAR_LIMIT = 0.10;
+function pickOptions(passed) {
+  const front = bestOf(passed);
+  if (!front.length) return { front, near: [], cards: new Set() };
+  const last = front.length - 1;
+  const cMin = front[0].cost, bMin = front[last].carbon;
+  const over = p => Math.max(p.cost/cMin, p.carbon/bMin) - 1;
+  const MAIN = [0, 1, 2, 3, 4];     // f'c, fy, girder depth, girder width, slab
+  const clear = [1, 1, 2, 1, 1];    // smallest step that counts as different
+  const alike = (a, b) => a.lay === b.lay &&
+    MAIN.filter((k, i) => Math.abs(a.g[k] - b.g[k]) >= clear[i]).length < 2;
+  const pair = p => p.lay.slice(0, p.lay.lastIndexOf('-'));
+
+  /* the two ends, the balanced design between them, then any other that differs */
+  const chosen = last > 0 ? [front[0], front[last]] : [front[0]];
+  if (last > 1) {
+    const cs = front[last].cost - cMin, bs = front[0].carbon - bMin;
+    const away = p => Math.hypot((p.cost - cMin)/cs, (p.carbon - bMin)/bs);
+    const mid = front.slice(1, last).reduce((a, b) => away(b) < away(a) ? b : a);
+    if (away(mid) < 1) chosen.push(mid);
+  }
+  for (const p of front) if (chosen.length < OPTIONS_WANTED && !chosen.some(q => q === p || alike(q, p))) chosen.push(p);
+
+  const onFront = new Set(front), near = [];
+  const cands = passed.filter(p => !onFront.has(p) && over(p) <= NEAR_LIMIT)
+    .sort((a,b) => over(a) - over(b) || a.cost - b.cost || a.carbon - b.carbon);
+  for (let round = 1; round <= OPTIONS_WANTED && chosen.length < OPTIONS_WANTED; round++) {
+    for (const c of cands) {
+      if (chosen.length >= OPTIONS_WANTED) break;
+      if (chosen.filter(p => pair(p) === pair(c)).length >= round) continue;
+      if (chosen.filter(p => p.lay === c.lay).length >= Math.max(1, round - 2)) continue;
+      if (chosen.some(p => alike(p, c))) continue;
+      chosen.push(c); near.push(c);
+    }
+  }
+  return { front, near, cards: new Set(chosen) };
 }
 
 /* exact 2-D hypervolume of a minimization front w.r.t. reference (rC, rB) */
@@ -1854,8 +2069,10 @@ function* gaRun(IN, hp) {
   const t0 = Date.now();
   const N = hp.popSize;
 
+  const ev = makeEvaluator(IN);
+
   let pop = [];
-  for (let i = 0; i < N; i++) pop.push(evaluate(randomGenome(), IN));
+  for (let i = 0; i < N; i++) pop.push(ev.member(randomGenome(ev.bounds)));
   let fronts = fastNonDominatedSort(pop);
   for (const f of fronts) crowdingDistance(pop, f);
 
@@ -1871,7 +2088,7 @@ function* gaRun(IN, hp) {
 
   const history = [];
   let stagCount = 0, bestCost = Infinity, bestCarbon = Infinity, bestHv = 0;
-  let evals = N, gensRun = 0, stoppedBy = 'max generations';
+  let gensRun = 0, stoppedBy = 'max generations';
 
   for (let gen = 0; gen < hp.maxGen; gen++) {
     const offspring = [];
@@ -1879,13 +2096,19 @@ function* gaRun(IN, hp) {
       const p1 = tournamentSelect(pop, hp.kTour);
       const p2 = tournamentSelect(pop, hp.kTour);
       let [c1, c2] = crossover(p1, p2, hp.pCx);
-      c1 = mutate(c1, hp.pMut);
-      c2 = mutate(c2, hp.pMut);
-      offspring.push(evaluate(c1, IN)); evals++;
-      if (offspring.length < N) { offspring.push(evaluate(c2, IN)); evals++; }
+      for (let c of [c1, c2]) {
+        if (offspring.length >= N) break;
+        c = mutate(c, hp.pMut, ev.bounds);
+        /* a design already tried teaches the search nothing: nudge it once more */
+        if (ev.seen(c)) c = mutate(c, Math.max(hp.pMut, 0.15), ev.bounds);
+        offspring.push(ev.member(c));
+      }
     }
 
-    const combined = pop.concat(offspring);
+    /* one copy of each design, so the population stays varied */
+    const uniq = new Map();
+    for (const p of pop.concat(offspring)) { const k = p.g.join(); if (!uniq.has(k)) uniq.set(k, p); }
+    const combined = [...uniq.values()];
     fronts = fastNonDominatedSort(combined);
     const newPop = [];
     let fi = 0;
@@ -1941,7 +2164,7 @@ function* gaRun(IN, hp) {
 
     const stop = yield {
       gen: gen + 1, maxGen: hp.maxGen, stagCount, stagLimit: hp.stagLimit,
-      evals, hv, frontSize: liveFront.length, feasibleCount: feasible.length,
+      evals: ev.evals(), hv, frontSize: liveFront.length, feasibleCount: feasible.length,
       bestCost: history[history.length-1].bestCost,
       bestCarbon: history[history.length-1].bestCarbon,
       front: liveFront.map(p => [p.cost, p.carbon]),
@@ -1951,38 +2174,93 @@ function* gaRun(IN, hp) {
     if (stagCount >= hp.stagLimit) { stoppedBy = 'stagnation'; break; }
   }
 
-  const finalFronts = fastNonDominatedSort(pop);
-  for (const f of finalFronts) crowdingDistance(pop, f);
-  const pareto = tidyFront((finalFronts[0] || []).map(i => pop[i]).filter(p => p.feasible));
-  /* dominated cloud: distinct objective pairs only. A converged population is
-     mostly duplicates of the front, and plotting 300 coincident markers is
-     both slow and misleading. */
-  const seenObj = new Set(pareto.map(p => p.cost.toFixed(2) + '|' + p.carbon.toFixed(2)));
+  /* Refinement. The search settles on one or two layouts; give every other layout
+     its own best design too, so the options compare bridges at their best. */
+  if (stoppedBy !== 'user' && ev.passed.length) {
+    const lead = bestOf(ev.passed);
+    const cMin0 = lead[0].cost, bMin0 = lead[lead.length-1].carbon;
+    const goals = [p => p.cost, p => p.carbon, p => p.cost/cMin0 + p.carbon/bMin0];
+    const jobs = [];
+    for (let a = 0; a < ev.bounds[N_SIZE]; a++) for (let b = 0; b < ev.bounds[N_SIZE+1]; b++)
+      for (let c = 0; c < ev.bounds[N_SIZE+2]; c++) jobs.push([a, b, c]);
+    const report = (done, total) => ({
+      phase: 'refine', done, total, gen: gensRun, maxGen: hp.maxGen, stagCount, stagLimit: hp.stagLimit,
+      evals: ev.evals(), hv: bestHv, frontSize: lead.length, feasibleCount: ev.passed.length,
+      front: lead.map(p => [p.cost, p.carbon]), elapsed: Date.now() - t0,
+    });
+    const byLayout = new Map();
+    let halted = false, done = 0;
+    const deep = 6, total = jobs.length + deep;
+    for (const job of jobs) {
+      const start = bestOf(ev.passed.filter(p => p.lay === ev.layoutFor(lead[0].g.slice(0, N_SIZE).concat(job)).id));
+      let top = null;
+      for (let k = 0; k < goals.length; k++) {
+        const from = k === 0 && start.length ? start[0].g : k === 1 && start.length ? start[start.length-1].g
+          : (k === 0 ? lead[0] : lead[lead.length-1]).g.slice(0, N_SIZE).concat(job);
+        const r = improve(ev, from, goals[k], false);
+        if (r.feasible && (!top || goals[2](r) < goals[2](top))) top = r;
+      }
+      if (top) byLayout.set(top.lay, top);
+      if (yield report(++done, total)) { halted = true; break; }
+    }
+    if (!halted) {
+      const leaders = [...byLayout.values()].sort((a,b) => goals[2](a) - goals[2](b)).slice(0, deep);
+      for (const [rank, l] of leaders.entries()) {
+        const reach = rank < 3 ? 'groups' : true;
+        /* sizes suit the material, so restart from every steel grade and the two
+           lowest concrete grades before trying pairs of changes */
+        let cheap = l;
+        for (let c = 0; c < 2; c++) for (let f = 0; f < ev.bounds[1]; f++) {
+          const g = l.g.slice(); g[0] = c; g[1] = f;
+          const r = improve(ev, g, goals[0], false);
+          if (r.feasible && r.cost < cheap.cost) cheap = r;
+        }
+        improve(ev, cheap.g, goals[0], reach);
+        improve(ev, l.g, goals[1], reach);
+        improve(ev, l.g, goals[2], true);
+        if (yield report(++done, total)) { halted = true; break; }
+      }
+    }
+    if (halted) stoppedBy = 'user';
+  }
+
+  /* what the page shows: best trade-offs and near-best options, cheapest first */
+  const { front, near, cards } = pickOptions(ev.passed);
+  const show = best => p => Object.assign(ev.full(p), { best, card: cards.has(p) });
+  const pareto = front.map(show(true));
+  const options = pareto.concat(near.map(show(false)))
+    .sort((a,b) => a.cost - b.cost || a.carbon - b.carbon);
+
+  /* the other designs that passed, thinned to one per small cell for the chart */
   const dominated = [];
-  for (const p of pop) {
-    if (!p.feasible) continue;
-    const k = p.cost.toFixed(2) + '|' + p.carbon.toFixed(2);
-    if (seenObj.has(k)) continue;
-    seenObj.add(k);
-    dominated.push([p.cost, p.carbon]);
+  if (front.length) {
+    const cLo = front[0].cost, bLo = front[front.length-1].carbon;
+    const shown = new Set(options.map(p => p.cost.toFixed(2) + '|' + p.carbon.toFixed(2))), cells = new Set();
+    for (const p of ev.passed) {
+      if (p.cost > cLo*1.35 || p.carbon > bLo*1.35) continue;
+      if (shown.has(p.cost.toFixed(2) + '|' + p.carbon.toFixed(2))) continue;
+      const cell = Math.round(p.cost/cLo*110) + '|' + Math.round(p.carbon/bLo*110);
+      if (cells.has(cell)) continue;
+      cells.add(cell); dominated.push([p.cost, p.carbon]);
+    }
   }
 
   return {
-    pareto, dominated, history,
+    pareto, options, dominated, history,
     manifest: {
       seed: hp.seed, popSize: hp.popSize, maxGen: hp.maxGen, gensRun,
       stagLimit: hp.stagLimit, pMut: hp.pMut, pCx: hp.pCx, kTour: hp.kTour, elite: hp.elite,
-      evals, stoppedBy, elapsedMs: Date.now() - t0,
+      evals: ev.evals(), passed: ev.passed.length, stoppedBy, elapsedMs: Date.now() - t0,
       hvRef: refC === null ? null : { cost: refC, carbon: refB },
-      designSpace: DESIGN_SPACE_SIZE,
+      designSpace: ev.bounds.reduce((a,b) => a*b, 1), nearLimit: NEAR_LIMIT,
     },
   };
 }
 
 return {
-  gaRun, designBridge, hypervolume2D,
+  gaRun, designBridge, hypervolume2D, layoutSpace, layoutOf,
   meta: { CHOICES, CONSTANTS, CONSTRAINTS, DERIVED_RULES,
-          CONCRETE_DATA, STEEL_DATA, BAR_ORDER, DESIGN_SPACE_SIZE },
+          CONCRETE_DATA, STEEL_DATA, BAR_ORDER, SIZE_SPACE, XG_CHOICES },
 };
 }
 </script>
@@ -2015,7 +2293,7 @@ const fmt = {
   mpa:  v => v + ' MPa',
   pct:  v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%',
   n:    (v, d) => v.toLocaleString('en-US', { maximumFractionDigits: d ?? 0 }),
-  big:  v => v >= 1e9 ? (v/1e6).toPrecision(3) + '×10⁶' : v.toLocaleString('en-US'),
+  big:  v => v >= 1e9 ? (v/1e9).toFixed(1) + ' billion' : v >= 1e6 ? (v/1e6).toFixed(1) + ' million' : v.toLocaleString('en-US'),
 };
 
 const state = {
@@ -2023,12 +2301,13 @@ const state = {
   worker: null,
   running: false,
   cancel: false,
-  result: null,       // { pareto, dominated, history, manifest }
+  result: null,       // { options (best + near-best), pareto, dominated, history, manifest }
   selIdx: 0,
   weight: 0.5,
   view: 'section',
   convMode: 'obj',
   sort: { key: 'cost', dir: 1 },
+  cardSort: 'cost',
   live: null,
 };
 
@@ -2044,8 +2323,8 @@ function toast(msg) {
 const PALETTES = {
   paper:     ['#523B28','#6B5037','#8A6B45','#A98A5C','#C3A878','#DBCAAE',
               '#2E7D32','#4A9A50','#78B36F','#A6CB8E','#C0392B','#D97F73'],
-  blueprint: ['#7FC4EC','#5FA8D8','#4A8DC0','#3A73A6','#2C5670','#1B3C50',
-              '#63E0A6','#48C48C','#35A874','#248C5D','#FF8E7A','#D97062'],
+  dark:      ['#F3D3A2','#D9A768','#B98147','#95623A','#734A30','#A89078',
+              '#45BFA0','#2F9A80','#247561','#9ADCC8','#FF7A5C','#D65F45'],
 };
 const palette = () => PALETTES[document.documentElement.dataset.theme] || PALETTES.paper;
 
@@ -2064,7 +2343,7 @@ function renderReference() {
       ${note ? `<div class="constraint">${note}</div>` : ''}
     </div>`;
 
-  parts.push(head(`Decision variables · ${m.CHOICES.length} genes · search space ${fmt.big(m.DESIGN_SPACE_SIZE)} combinations`));
+  parts.push(head(`Decision variables · ${m.CHOICES.length} sizes and materials, plus 3 for the layout · ${fmt.big(m.SIZE_SPACE)} combinations for each layout`));
   m.CHOICES.forEach(c => parts.push(fld(
     c.label, c.unit, c.values.map(v => (c.unit === '—' ? v.toFixed(2) : v)).join(', '),
     `${c.values.length} choice${c.values.length > 1 ? 's' : ''}${c.note ? ' · ' + c.note : ''}`)));
@@ -2108,36 +2387,35 @@ const val = id => {
 };
 
 function readInputs() {
-  const bridge_length_m = val('bridgeLength');
+  const lane_width = val('laneWidth'), shoulder = val('shoulder');
   const num_lanes  = Math.round(val('numLanes'));
-  const num_spans  = Math.max(1, Math.round(bridge_length_m/10));
-  const lane_width = val('laneWidth');
-  const shoulder   = val('shoulder');
-  const sid        = val('sid');
-  const t_asp_mm   = val('tAsp');
-
-  const total_width_m = num_lanes*lane_width + 2*shoulder + 2*0.5;
-  let num_main_girders = Math.max(2, Math.round(total_width_m/3.5));
-  if (num_main_girders > 5) num_main_girders = 5;
-  const spacing_mm = Math.ceil(total_width_m*1000/num_main_girders/100 - 1e-6)*100;
-  const num_secondary_beams = 10;
-
+  const fixed = id => +$(id).value || 0;       // 0 leaves it to the search
   return {
-    bridge_length_mm: bridge_length_m*1000,
-    num_spans,
-    main_girder_spacing_mm: spacing_mm,
-    num_main_girders,
-    secondary_beam_spacing_mm: bridge_length_m*1000/num_spans/num_secondary_beams,
-    num_secondary_beams,
+    bridge_length_mm: val('bridgeLength')*1000,
+    total_width_m: num_lanes*lane_width + 2*shoulder + 2*0.5,
+    num_lanes, lane_width,
+    fix_spans: fixed('fixSpans'), fix_girders: fixed('fixGirders'), fix_xg: fixed('fixXg'),
     cover_mm: val('cover'),
-    cantilever_length_mm: spacing_mm/2,
     pier_height_m: val('pierHeight'),
     n_piers_per_bent: 2,
-    t_asp_mm, sid,
-    num_lanes, lane_width, total_width_m,
-    deck_width_m: spacing_mm*num_main_girders/1000,
-    span_length_m: bridge_length_m/num_spans,
+    t_asp_mm: val('tAsp'), sid: val('sid'),
   };
+}
+
+/* the layout menus: what can be fixed depends on the length (spans of 5 to 40 m) */
+function fillMenus() {
+  const L = val('bridgeLength');
+  const fill = (id, list) => {
+    const el = $(id), was = el.value;
+    el.innerHTML = '<option value="auto">Let the search choose</option>' +
+      list.map(n => `<option value="${n}">${n}</option>`).join('');
+    el.value = list.includes(+was) ? was : 'auto';
+  };
+  const spans = [];
+  for (let n = Math.max(1, Math.ceil(L/40)); n <= Math.max(1, Math.floor(L/5)); n++) spans.push(n);
+  fill('fixSpans', spans);
+  fill('fixGirders', [2,3,4,5,6]);
+  fill('fixXg', K.meta.XG_CHOICES);
 }
 function readHP() {
   return {
@@ -2153,20 +2431,33 @@ function readHP() {
 }
 
 function renderDerived() {
-  const IN = readInputs();
-  const Ls = IN.main_girder_spacing_mm;
+  const IN = readInputs(), sp = K.layoutSpace(IN);
+  const every = [];
+  for (const a of sp.spans) for (const g of sp.girders) for (const x of sp.xg) every.push(K.layoutOf(IN, a, g, x));
+  const range = (f, show) => {
+    const v = every.map(f), lo = Math.min(...v), hi = Math.max(...v);
+    return show(lo) === show(hi) ? show(lo) : show(lo) + '–' + show(hi);
+  };
+  const whole = v => String(Math.round(v)), one = v => v.toFixed(1), two = v => v.toFixed(2);
+  const Ls = every.map(l => l.main_girder_spacing_mm);
   const cells = [
-    ['spans', IN.num_spans, false],
-    ['span length', IN.span_length_m.toFixed(1) + ' m', IN.span_length_m > 40],
-    ['deck width', IN.deck_width_m.toFixed(2) + ' m', false],
-    ['main girders', IN.num_main_girders, false],
-    ['spacing Ls', Ls + ' mm', Ls < 2000 || Ls > 3500],
-    ['cantilever Lc', (Ls/2) + ' mm', false],
-    ['x-girders/span', IN.num_secondary_beams, false],
-    ['bents', IN.num_spans - 1, false],
+    ['deck width', range(l => l.deck_width_m, two) + ' m', false],
+    ['spans', range(l => l.num_spans, whole), false],
+    ['span length', range(l => l.span_length_m, one) + ' m', every.every(l => l.span_length_m > 40)],
+    ['pier bents', range(l => l.num_spans - 1, whole), false],
+    ['main girders', range(l => l.num_main_girders, whole), false],
+    ['girder spacing Ls', range(l => l.main_girder_spacing_mm/1000, one) + ' m', Ls.every(v => v < 2000 || v > 3500)],
+    ['cross-girders/span', range(l => l.num_secondary_beams, whole), false],
+    ['their spacing', range(l => l.secondary_beam_spacing_mm/1000, one) + ' m', false],
   ];
   $('derived').innerHTML = cells.map(([k, v, flag]) =>
     `<div class="dcell${flag ? ' flag' : ''}"><div class="dk">${k}</div><div class="dv">${v}</div></div>`).join('');
+  const tries = (list, fix) => fix ? 'fixed by you' : 'will try ' + list.join(', ');
+  $('hintSpans').textContent   = tries(sp.spans, IN.fix_spans);
+  $('hintGirders').textContent = tries(sp.girders, IN.fix_girders);
+  const least = Math.max(...every.map(l => l.num_secondary_beams));
+  $('hintXg').textContent = IN.fix_xg && least > IN.fix_xg
+    ? `raised to ${least} to stay within 6 m` : tries(sp.xg, IN.fix_xg);
   $('seedBadge').textContent = 'seed: ' + readHP().seed;
 }
 
@@ -2263,9 +2554,15 @@ function meters(gen, maxGen, stag, stagLimit) {
 
 function onTick(t) {
   state.live = t;
+  $('mStagLab').textContent = t.phase === 'refine' ? 'refine' : 'stall';
+  if (t.phase === 'refine') {
+    meters(t.gen, t.gen, t.done, t.total);
+    status(`refining each layout · ${t.done}/${t.total} · ${fmt.n(t.evals)} designs · ${(t.elapsed/1000).toFixed(1)}s`);
+  } else {
   meters(t.gen, t.maxGen, t.stagCount, t.stagLimit);
   status(`gen ${t.gen}/${t.maxGen} · front ${t.frontSize} · HV ${(t.hv*100).toFixed(2)}% · ` +
-         `${fmt.n(t.evals)} evals · ${(t.elapsed/1000).toFixed(1)}s`);
+         `${fmt.n(t.evals)} designs · ${(t.elapsed/1000).toFixed(1)}s`);
+  }
   if (t.front.length) {
     $('results').classList.add('shown');
     renderPareto({ pts: t.front.map(p => ({ cost:p[0], carbon:p[1] })), dominated: [], live: true });
@@ -2312,17 +2609,19 @@ async function onRun(auto) {
   state.result.IN = IN;
   state.live = null;
   state.selIdx = preferredIdx();
-  meters(result.manifest.gensRun, hp.maxGen, 0, hp.stagLimit);
+  $('mStagLab').textContent = 'stall';
+  meters(1, 1, 0, 1);
 
-  if (!result.pareto.length) {
-    status(`⚠ no feasible front after ${result.manifest.gensRun} generations`);
+  if (!result.options.length) {
+    status(`⚠ no design passed every check after ${result.manifest.gensRun} generations`);
   } else {
-    status(`${result.pareto.length} non-dominated design${result.pareto.length === 1 ? '' : 's'} · ${result.manifest.gensRun} gens · ` +
-           `${fmt.n(result.manifest.evals)} evals · ${secs}s · stopped by ${result.manifest.stoppedBy}`);
+    const cards = result.options.filter(p => p.card).length;
+    status(`${cards} option${cards === 1 ? '' : 's'} from ${fmt.n(result.manifest.evals)} designs · ${secs}s` +
+           (result.manifest.stoppedBy === 'user' ? ' · stopped early' : ''));
   }
   $('footManifest').textContent =
     `run · seed ${result.manifest.seed} · pop ${result.manifest.popSize} · ` +
-    `${result.manifest.gensRun} generations · ${fmt.n(result.manifest.evals)} evaluations · ` +
+    `${result.manifest.gensRun} generations · ${fmt.n(result.manifest.evals)} designs tried, ${fmt.n(result.manifest.passed)} passed · ` +
     `${(result.manifest.elapsedMs/1000).toFixed(1)}s · engine ${state.engine} · ` +
     `search space ${fmt.big(result.manifest.designSpace)}`;
 
@@ -2354,6 +2653,7 @@ function anchorsOf(pareto) {
   const wB = state.weight, wC = 1 - state.weight;
   let pref = pareto[0], bestD = Infinity;
   for (const p of pareto) {
+    if (p.card === false) continue;            // only designs that have a card
     const dc = (p.cost - cmin)/cspan, db = (p.carbon - bmin)/bspan;
     const d = Math.sqrt(wC*dc*dc + wB*db*db);
     if (d < bestD) { bestD = d; pref = p; }
@@ -2361,102 +2661,122 @@ function anchorsOf(pareto) {
   return { minCost, minCarbon, pref, cmin, cmax, bmin, bmax };
 }
 
+/* the slider's pick is always one of the best trade-offs */
 function preferredIdx() {
-  const P = state.result ? state.result.pareto : [];
-  const A = anchorsOf(P);
-  return A ? P.indexOf(A.pref) : 0;
+  if (!state.result) return 0;
+  const A = anchorsOf(state.result.pareto);
+  return A ? state.result.options.indexOf(A.pref) : 0;
 }
 
-/* marginal abatement cost at index i: $ per kg CO2e avoided by stepping toward
-   the greener neighbour on the front */
-function abatement(pareto, i) {
-  if (pareto.length < 2) return null;
-  const a = pareto[Math.max(0, i - 1)], b = pareto[Math.min(pareto.length - 1, i + 1)];
+/* marginal abatement cost at a best trade-off: $ per kg CO2e avoided by stepping
+   toward the greener neighbour on the front; undefined for near-best designs */
+function abatement(p) {
+  const F = state.result.pareto, i = F.indexOf(p);
+  if (F.length < 2 || i < 0) return null;
+  const a = F[Math.max(0, i - 1)], b = F[Math.min(F.length - 1, i + 1)];
   const dC = b.cost - a.cost, dB = a.carbon - b.carbon;
   if (dB <= 1e-9) return null;
   return dC/dB;
 }
 
 function pickAndRender() {
-  const P = state.result.pareto;
-  const A = anchorsOf(P);
-  if (!A) {
-    $('cards').innerHTML = '<div class="empty" style="grid-column:1/-1">No feasible designs found. Increase population, relax inputs, or try another seed.</div>';
-    $('paretoChart').innerHTML = ''; $('drawing').innerHTML = '';
-    $('dcrList').innerHTML = ''; $('qtyBlock').innerHTML = '';
+  const P = state.result.options;
+  if (!P.length) {
+    $('cards').innerHTML = '<div class="empty" style="grid-column:1/-1">No design passed every check. Let the search choose the layout, relax the inputs, or try a larger population.</div>';
+    ['paretoChart','drawing','dcrList','qtyBlock','specs'].forEach(id => { $(id).innerHTML = ''; });
     $('paretoTable').innerHTML = '<tr><td class="empty">—</td></tr>';
     ['selMeta','tblMeta','tradeBadge'].forEach(id => { $(id).textContent = ''; });
+    $('optCount').textContent = 'Options';
     $('qtyTotals').textContent = $('sheetTitle').textContent = '—';
     return;
   }
   if (!P[state.selIdx]) state.selIdx = preferredIdx();
+  renderAll();
+}
+
+function renderAll() {
+  const P = state.result.options, A = anchorsOf(state.result.pareto);
   renderCards(P, A);
   renderPareto({ pts: P, dominated: state.result.dominated, anchors: A, selIdx: state.selIdx });
   renderSelected();
   renderTable(P, A);
-  const mac = abatement(P, state.selIdx);
+  const mac = abatement(P[state.selIdx]);
   $('tradeBadge').textContent =
-    `front spans ${fmt.usd(A.cmin)}–${fmt.usd(A.cmax)} (${fmt.pct((A.cmax/A.cmin-1)*100)}) · ` +
+    `best trade-offs span ${fmt.usd(A.cmin)}–${fmt.usd(A.cmax)} (${fmt.pct((A.cmax/A.cmin-1)*100)}) · ` +
     `${fmt.t(A.bmin)}–${fmt.t(A.bmax)} CO₂e (${fmt.pct((A.bmax/A.bmin-1)*100)})` +
     (mac != null ? ` · marginal abatement here ≈ $${mac.toFixed(2)}/kgCO₂e` : '');
 }
 
 function selectIdx(i) {
-  const P = state.result && state.result.pareto;
+  const P = state.result && state.result.options;
   if (!P || !P.length) return;
   state.selIdx = Math.max(0, Math.min(P.length - 1, i));
-  const A = anchorsOf(P);
-  renderCards(P, A);
-  renderPareto({ pts: P, dominated: state.result.dominated, anchors: A, selIdx: state.selIdx });
-  renderSelected();
-  renderTable(P, A);
-  const mac = abatement(P, state.selIdx);
-  if (mac != null) {
-    const t = $('tradeBadge').textContent.split(' · marginal')[0];
-    $('tradeBadge').textContent = t + ` · marginal abatement here ≈ $${mac.toFixed(2)}/kgCO₂e`;
-  }
+  renderAll();
 }
 
-/* ---- scenario cards ------------------------------------------------------- */
+/* ---- option cards ---------------------------------------------------------- */
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+
+/* a small sketch of the layout: the deck section above, the spans below */
+function sketch(p) {
+  const l = p.layout, g = l.num_main_girders, s = l.num_spans, W = 216;
+  let o = `<svg viewBox="0 0 ${W} 44" aria-hidden="true" fill="none" stroke="var(--struct)" stroke-width="1.4">` +
+          `<path d="M8 6H${W-8}M8 3V6M${W-8} 3V6" stroke-width="2.4"/>`;
+  const Ls = (W - 16)/g, h = 6 + 9*Math.min(1, p.info.h_mg/2400);
+  for (let i = 0; i < g; i++) o += `<rect x="${(8 + Ls*(i + .5) - 2.5).toFixed(1)}" y="7" width="5" height="${h.toFixed(1)}" fill="var(--struct)" stroke="none"/>`;
+  o += `<path d="M8 30H${W-8}" stroke-width="2.4"/><path d="M8 30V42M${W-8} 30V42" stroke="var(--ink-2)"/>`;
+  for (let i = 1; i < s; i++) { const x = (8 + (W-16)*i/s).toFixed(1); o += `<path d="M${x} 31V42" stroke="var(--ink-2)" stroke-width="2.4"/>`; }
+  return o + '</svg>';
+}
+
+function whyText(p, A) {
+  const tags = [];
+  if (p === A.minCost) tags.push('Lowest cost');
+  if (p === A.minCarbon) tags.push('Lowest carbon');
+  if (p === A.pref) tags.push('Your balance');
+  const dc = (p.cost/A.cmin - 1)*100, db = (p.carbon/A.bmin - 1)*100;
+  const diff = [];
+  if (p !== A.minCost)   diff.push(fmt.pct(dc) + ' cost');
+  if (p !== A.minCarbon) diff.push(fmt.pct(db) + ' carbon');
+  return (tags.length ? `<b>${tags.join(' · ')}</b>` : '') + (tags.length && diff.length ? '<br>' : '') + diff.join(' · ');
+}
+
+const CARD_SORT = {
+  cost:   (a, b) => a.p.cost - b.p.cost,
+  carbon: (a, b) => a.p.carbon - b.p.carbon,
+  layout: (a, b) => a.p.layout.num_spans - b.p.layout.num_spans ||
+                    a.p.layout.num_main_girders - b.p.layout.num_main_girders ||
+                    a.p.layout.num_secondary_beams - b.p.layout.num_secondary_beams || a.p.cost - b.p.cost,
+};
 function renderCards(P, A) {
-  const sel = P[state.selIdx];
-  const rows = [
-    { cls:'k-cost',   tag:'min cost',   title:'Minimum <em>Cost</em>',   p:A.minCost },
-    { cls:'k-pref',   tag:'preference', title:'<em>Your</em> Preference', p:A.pref },
-    { cls:'k-carbon', tag:'min carbon', title:'Minimum <em>Carbon</em>', p:A.minCarbon },
-  ];
-  $('cards').innerHTML = rows.map(r => {
-    const i = r.p.info;
-    const dCost = (r.p.cost/sel.cost - 1)*100;
-    const dCarb = (r.p.carbon/sel.carbon - 1)*100;
-    const cl = v => Math.abs(v) < 0.05 ? 'zero' : (v > 0 ? 'up' : 'down');
-    const idx = P.indexOf(r.p);
-    return `<div class="card ${r.cls}${idx === state.selIdx ? ' active' : ''}" data-idx="${idx}"
-                 role="button" tabindex="0" aria-pressed="${idx === state.selIdx}">
-      <div class="sc-tag"><span>${r.tag}</span><span>#${idx + 1}</span></div>
-      <h3>${r.title}</h3>
-      <div class="bigmetric"><span class="k">Cost</span>
-        <span><span class="v">${fmt.usd(r.p.cost)}</span>
-        <span class="delta ${cl(dCost)}">${Math.abs(dCost) < 0.05 ? 'selected' : fmt.pct(dCost)}</span></span></div>
-      <div class="bigmetric"><span class="k">CO₂e</span>
-        <span><span class="v">${fmt.t(r.p.carbon)}</span>
-        <span class="delta ${cl(dCarb)}">${Math.abs(dCarb) < 0.05 ? 'selected' : fmt.pct(dCarb)}</span></span></div>
-      <div class="metric"><span class="k">f'c / fy</span><span class="v">${i.fc} / ${i.fy} MPa</span></div>
-      <div class="metric"><span class="k">Girder h × b</span><span class="v">${i.h_mg} × ${i.b_mg}</span></div>
-      <div class="metric"><span class="k">Slab ts</span><span class="v">${fmt.mm(i.ts_mm)}</span></div>
-      <div class="metric"><span class="k">X-girder h × b</span><span class="v">${Math.round(i.h_xg)} × ${i.b_xg}</span></div>
-      <div class="metric"><span class="k">Pier b × t</span><span class="v">${i.n_bents ? `${i.pier_b} × ${i.pier_t}` : 'none'}</span></div>
-      <div class="metric"><span class="k">Frame beam h</span><span class="v">${i.n_bents ? fmt.mm(i.beam_h) : 'none'}</span></div>
-      <div class="metric"><span class="k">Concrete</span><span class="v">${fmt.m3(i.V_total_m3)}</span></div>
-      <div class="metric"><span class="k">Steel</span><span class="v">${fmt.n(i.M_steel_total_kg)} kg</span></div>
-      <div class="metric"><span class="k">Steel rate</span><span class="v">${i.steel_rate_kg_m3.toFixed(0)} kg/m³</span></div>
-      <div class="metric"><span class="k">Cost / m² deck</span><span class="v">$${fmt.n(r.p.cost/i.deck_area_m2)}</span></div>
+  const list = P.map((p, i) => ({ p, i })).filter(o => o.p.card).sort(CARD_SORT[state.cardSort]);
+  $('optCount').textContent = plural(list.length, 'option');
+  const held = document.activeElement && document.activeElement.closest('#cards .card');
+  const heldIdx = held ? held.dataset.idx : null;
+  $('cards').innerHTML = list.map(({ p, i }) => {
+    const f = p.info, l = p.layout, on = i === state.selIdx;
+    const cls = p === A.minCost ? ' k-cost' : p === A.minCarbon ? ' k-carbon' : '';
+    return `<div class="card${p.best ? ' best' : ''}${cls}${on ? ' active' : ''}" data-idx="${i}"
+                 role="button" tabindex="0" aria-pressed="${on}">
+      <div class="top"><span class="kind">${p.best ? 'Best trade-off' : 'Near-best'}</span><span>#${i + 1}</span></div>
+      <div class="price">${fmt.usd(p.cost)}</div>
+      <div class="co2">${fmt.t(p.carbon)} <small>CO₂e</small></div>
+      <div class="why">${whyText(p, A)}</div>
+      ${sketch(p)}
+      <dl>
+        <dt>Spans</dt><dd>${l.num_spans} × ${l.span_length_m.toFixed(1)} m</dd>
+        <dt>Girders</dt><dd>${l.num_main_girders}, ${f.h_mg}×${f.b_mg}</dd>
+        <dt>Cross</dt><dd>${l.num_secondary_beams} per span</dd>
+        <dt>Slab</dt><dd>${f.ts_mm} mm</dd>
+        <dt>f'c / fy</dt><dd>${f.fc} / ${f.fy}</dd>
+      </dl>
     </div>`;
   }).join('');
   [...$('cards').querySelectorAll('.card')].forEach(c => {
     const go = () => selectIdx(+c.dataset.idx);
     c.addEventListener('click', go);
     c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    if (heldIdx === c.dataset.idx) c.focus({ preventScroll: true });
   });
 }
 
@@ -2524,39 +2844,37 @@ function renderPareto(opt) {
   let domDrawn = 0;
   (opt.dominated || []).forEach(([c, b]) => {
     if (c < x0 || c > x1 || b < y0 || b > y1) return;
-    svg.appendChild(S('circle', { cx:X(c), cy:Y(b), r:2.4, fill:'var(--line)', opacity:0.42 }));
+    svg.appendChild(S('circle', { cx:X(c), cy:Y(b), r:2.2, fill:'var(--ink-2)', opacity:0.34 }));
     domDrawn++;
   });
   $('legDom').hidden = domDrawn === 0;
 
-  /* ideal / nadir framing */
   const A = opt.anchors;
-  if (A && !opt.live) {
-    svg.appendChild(S('rect', { x:X(A.cmin), y:Y(A.bmax), width:Math.max(X(A.cmax)-X(A.cmin),1),
-      height:Math.max(Y(A.bmin)-Y(A.bmax),1), fill:'var(--struct)', opacity:0.045 }));
-    svg.appendChild(S('circle', { cx:X(A.cmin), cy:Y(A.bmin), r:4, fill:'none',
-      stroke:'var(--struct)', 'stroke-width':1.2, 'stroke-dasharray':'2 2' }));
-    svg.appendChild(T(X(A.cmin) - 4, Y(A.bmin) + 21, 'utopia (infeasible)', { 'font-size':9, opacity:0.75 }));
-  }
 
-  /* front polyline */
-  if (pts.length > 1) {
-    const sorted = pts.slice().sort((a,b) => a.cost - b.cost);
+  /* line through the best trade-offs */
+  const line = opt.live ? pts.slice() : pts.filter(p => p.best);
+  $('legNear').hidden = opt.live || line.length === pts.length;
+  if (line.length > 1) {
+    line.sort((a,b) => a.cost - b.cost);
     svg.appendChild(S('path', {
-      d: sorted.map((p,i) => (i ? 'L' : 'M') + X(p.cost) + ' ' + Y(p.carbon)).join(' '),
+      d: line.map((p,i) => (i ? 'L' : 'M') + X(p.cost) + ' ' + Y(p.carbon)).join(' '),
       fill:'none', stroke:'var(--struct)', 'stroke-width':1.5, opacity: opt.live ? 0.35 : 0.55 }));
   }
 
   /* markers */
-  pts.forEach((p, i) => {
-    let r = 4.5, fill = 'var(--struct)', stroke = 'var(--surface-2)', sw = 1.4, lbl = null;
+  const order = pts.map((p, i) => i).sort((a, b) => (pts[a].best ? 1 : 0) - (pts[b].best ? 1 : 0));
+  const taken = [];
+  order.forEach(i => {
+    const p = pts[i];
+    let r = 5, fill = 'var(--struct)', stroke = 'var(--surface-2)', sw = 1.4, lbl = null;
     let lblCol = null;
+    if (!opt.live && !p.best) { r = 5.5; fill = 'var(--surface-2)'; stroke = 'var(--struct)'; sw = 2; }
     if (A) {
-      if (p === A.minCost)   { r = 8; fill = 'var(--cost)';   sw = 2; lbl = 'min cost'; }
-      if (p === A.minCarbon) { r = 8; fill = 'var(--carbon)'; sw = 2; lbl = 'min carbon'; }
+      if (p === A.minCost)   { r = 8; fill = 'var(--cost)';   sw = 2; lbl = 'lowest cost'; }
+      if (p === A.minCarbon) { r = 8; fill = 'var(--carbon)'; sw = 2; lbl = 'lowest carbon'; }
       if (p === A.pref && p !== A.minCost && p !== A.minCarbon) {
         r = 8; fill = 'var(--tan)'; stroke = 'var(--struct)'; sw = 2;
-        lbl = 'preference'; lblCol = 'var(--struct)';
+        lbl = 'your balance'; lblCol = 'var(--struct)';
       }
     }
     const isSel = !opt.live && i === opt.selIdx;
@@ -2568,7 +2886,8 @@ function renderPareto(opt) {
     if (!opt.live) {
       c.style.cursor = 'pointer';
       const info = p.info;
-      const txt = `design #${i+1}\ncost    ${fmt.usd(p.cost)}\ncarbon  ${fmt.n(p.carbon)} kg` +
+      const txt = `#${i+1} · ${p.best ? 'best trade-off' : 'near-best'}\ncost    ${fmt.usd(p.cost)}\ncarbon  ${fmt.n(p.carbon)} kg` +
+        `\n${plural(p.layout.num_spans, 'span')} · ${p.layout.num_main_girders} girders · ${p.layout.num_secondary_beams} cross/span` +
         (info ? `\nf'c ${info.fc} · fy ${info.fy}\nMG ${info.h_mg}×${info.b_mg} · ts ${info.ts_mm}` +
                 `\nMG bars Ø ${info.dias_detail.mg_flex}` + (info.n_bents ? ` · pier ${info.pier_b}×${info.pier_t}` : '') : '');
       c.addEventListener('mouseenter', e => showTip(e, txt));
@@ -2577,8 +2896,17 @@ function renderPareto(opt) {
       c.addEventListener('click', () => { hideTip(); selectIdx(i); });
     }
     svg.appendChild(c);
-    if (lbl) svg.appendChild(T(X(p.cost), Y(p.carbon) - r - (isSel ? 13 : 7), lbl,
-      { 'text-anchor':'middle', 'font-size':9.5, 'font-weight':700, fill: lblCol || fill }));
+    if (lbl) taken.push({ x:X(p.cost), y:Y(p.carbon), r, isSel, lbl, col: lblCol || fill });
+  });
+  /* names go above their marker, or below when another name is already there */
+  const placed = [];
+  taken.sort((a,b) => a.x - b.x).forEach(t => {
+    const up = t.y - t.r - (t.isSel ? 13 : 7), dn = t.y + t.r + (t.isSel ? 20 : 15);
+    const hit = y => placed.some(q => Math.abs(q.x - t.x) < 84 && Math.abs(q.y - y) < 12);
+    const y = !hit(up) ? up : !hit(dn) ? dn : dn + 13;
+    placed.push({ x:t.x, y });
+    svg.appendChild(T(t.x, y, t.lbl, { 'text-anchor':'middle', 'font-size':10.5, 'font-weight':700, fill:t.col,
+      stroke:'var(--surface-2)', 'stroke-width':3, 'paint-order':'stroke' }));
   });
 
   if (opt.live) {
@@ -2730,9 +3058,9 @@ function dimV(svg, ya, yb, x, label, opt) {
     if (o.ext != null) svg.appendChild(S('line', { x1:o.ext, y1:y, x2:x, y2:y, stroke:col,
       'stroke-width':0.5, 'stroke-dasharray':'2 2', opacity:0.7 }));
   });
-  const t = T(x + 4, (ya+yb)/2, label, { 'font-size':9.5, fill:col, 'text-anchor':'middle' });
-  t.setAttribute('transform', `rotate(-90 ${x + 4} ${(ya+yb)/2})`);
-  t.setAttribute('dy', '-3');
+  const tx = o.left ? x - 6 : x + 13;           // beside the line, never on it
+  const t = T(tx, (ya+yb)/2, label, { 'font-size':9.5, fill:col, 'text-anchor':'middle' });
+  t.setAttribute('transform', `rotate(-90 ${tx} ${(ya+yb)/2})`);
   svg.appendChild(t);
 }
 function note(svg, x, y, lines, anchor) {
@@ -2762,7 +3090,7 @@ function drawSection(svg, g, rb, info) {
   const availW = 660, availH = 236;
   const totH = g.barrier_h + g.h_mg;
   const sc = Math.min(availW/g.W, availH/totH);
-  const cx = 380, yTop = 66 + g.barrier_h*sc;      // y of slab top
+  const cx = 380, yTop = 92 + g.barrier_h*sc;      // y of slab top
   const X = mm => cx + mm*sc, Y = mm => yTop + mm*sc;
 
   /* asphalt */
@@ -2807,8 +3135,8 @@ function drawSection(svg, g, rb, info) {
 
   /* slab reinforcement */
   const half = g.W/2 - 60;
-  bars(svg, spread(X(-half), X(half), rb.slab_top.s*sc, 150), Y(g.cover), rb.slab_top.dia, sc);
-  bars(svg, spread(X(-half), X(half), rb.slab_bot.s*sc, 150), Y(g.ts - g.cover), rb.slab_bot.dia, sc);
+  bars(svg, spread(X(-half), X(half), rb.slab_top.s*sc, 700), Y(g.cover), rb.slab_top.dia, sc);
+  bars(svg, spread(X(-half), X(half), rb.slab_bot.s*sc, 700), Y(g.ts - g.cover), rb.slab_bot.dia, sc);
 
   /* centreline */
   svg.appendChild(S('line', { x1:X(0), y1:Y(-g.barrier_h) - 16, x2:X(0), y2:Y(g.h_mg) + 14,
@@ -2824,9 +3152,9 @@ function drawSection(svg, g, rb, info) {
   dimH(svg, X(-g.W/2), X(g.W/2), yd2, `TOTAL DECK WIDTH ${Math.round(g.W)} mm  ·  ${g.deck_width_m.toFixed(2)} m`,
     { col:'var(--struct)' });
 
-  const xdv = X(g.W/2) + 30;
+  const xdv = X(g.W/2) + 24;
   dimV(svg, Y(0), Y(g.ts), xdv, `ts ${g.ts}`, { ext: X(g.W/2) });
-  dimV(svg, Y(0), Y(g.h_mg), xdv + 26, `h ${g.h_mg}`, { ext: X(g.W/2) });
+  dimV(svg, Y(0), Y(g.h_mg), xdv + 28, `h ${g.h_mg}`, { ext: X(g.W/2) });
 
   /* annotations */
   const gx = X(pos[pos.length-1]), gy = Y(g.ts + (g.h_mg - g.ts)*0.55);
@@ -2979,7 +3307,7 @@ function drawElevation(svg, g, rb, info) {
     dimH(svg, X(s*g.sp), X((s+1)*g.sp), yd, `${(g.sp/1000).toFixed(1)} m`, { ext: Y(yPierBot) });
   dimH(svg, X(0), X(g.L), yd + 26, `TOTAL LENGTH ${(g.L/1000).toFixed(0)} m  ·  ${g.num_spans} SPAN${g.num_spans === 1 ? '' : 'S'}`,
     { col:'var(--struct)' });
-  dimV(svg, Y(0), Y(g.h_mg), X(-abut) - 22, `depth ${g.h_mg}`, { ext: X(0) });
+  dimV(svg, Y(0), Y(g.h_mg), X(-abut) - 22, `depth ${g.h_mg}`, { ext: X(0), left: true });
 
   note(svg, 26, 26, [
     `LONGITUDINAL ELEVATION  ·  ${g.num_spans} × ${(g.sp/1000).toFixed(1)} m = ${(g.L/1000).toFixed(0)} m`,
@@ -2994,12 +3322,12 @@ function drawElevation(svg, g, rb, info) {
 function renderDrawing() {
   const svg = $('drawing');
   svg.innerHTML = '';
-  const P = state.result && state.result.pareto;
+  const P = state.result && state.result.options;
   if (!P || !P.length) return;
   const p = P[state.selIdx];
   const g = Object.assign({}, p.info.geom);
   const rb = p.info.rebar;
-  g.num_secondary_beams_disp = state.result.IN.num_secondary_beams;
+  g.num_secondary_beams_disp = p.layout.num_secondary_beams;
   g.xg_spacing_disp = Math.round(g.sp/g.num_secondary_beams_disp);
   defs(svg);
   let sc, title;
@@ -3033,7 +3361,7 @@ function renderDrawing() {
    UTILIZATION + QUANTITIES
    ========================================================================== */
 function renderDCR() {
-  const p = state.result.pareto[state.selIdx];
+  const p = state.result.options[state.selIdx];
   const rows = p.info.dcr || [];
   $('dcrList').innerHTML = rows.map(([name, v]) => {
     const cls = v > 1.001 ? 'over' : (v > 0.92 ? 'tight' : 'ok');
@@ -3046,7 +3374,7 @@ function renderDCR() {
 }
 
 function renderQty() {
-  const p = state.result.pareto[state.selIdx];
+  const p = state.result.options[state.selIdx];
   const q = p.info.qty;
   const pal = palette();
   const block = (title, rows, total, unit, fmtFn) => {
@@ -3071,16 +3399,36 @@ function renderQty() {
     `${p.info.steel_rate_kg_m3.toFixed(0)} kg/m³ · ${fmt.n(p.info.deck_area_m2)} m² deck`;
 }
 
+function renderSpecs() {
+  const p = state.result.options[state.selIdx], i = p.info, l = p.layout, none = !i.n_bents;
+  const cells = [
+    ['spans', `${l.num_spans} × ${l.span_length_m.toFixed(1)} m`],
+    ['main girders', `${l.num_main_girders} at ${(l.main_girder_spacing_mm/1000).toFixed(1)} m`],
+    ['girder h × b', `${i.h_mg} × ${i.b_mg}`],
+    ['cross-girders', `${l.num_secondary_beams} per span`],
+    ['cross-girder h × b', `${Math.round(i.h_xg)} × ${i.b_xg}`],
+    ['slab', fmt.mm(i.ts_mm)],
+    ['deck width', l.deck_width_m.toFixed(2) + ' m'],
+    ["f'c / fy", `${i.fc} / ${i.fy} MPa`],
+    ['pier b × t', none ? 'none' : `${i.pier_b} × ${i.pier_t}`],
+    ['frame beam h', none ? 'none' : fmt.mm(i.beam_h)],
+    ['concrete', fmt.m3(i.V_total_m3)],
+    ['steel', fmt.n(i.M_steel_total_kg) + ' kg'],
+    ['steel rate', i.steel_rate_kg_m3.toFixed(0) + ' kg/m³'],
+    ['cost per m² deck', '$' + fmt.n(p.cost/i.deck_area_m2)],
+  ];
+  $('specs').innerHTML = cells.map(([k, v]) =>
+    `<div class="dcell"><div class="dk">${k}</div><div class="dv">${v}</div></div>`).join('');
+}
+
 function renderSelected() {
-  const P = state.result.pareto;
-  const p = P[state.selIdx];
-  const mac = abatement(P, state.selIdx);
+  const P = state.result.options, p = P[state.selIdx];
   $('selMeta').textContent =
-    `#${state.selIdx + 1}/${P.length} · ${fmt.usd(p.cost)} · ${fmt.t(p.carbon)}` +
-    (mac != null ? ` · $${mac.toFixed(2)}/kgCO₂e` : '');
+    `#${state.selIdx + 1} of ${P.length} · ${p.best ? 'best trade-off' : 'near-best'} · ${fmt.usd(p.cost)} · ${fmt.t(p.carbon)}`;
   renderDrawing();
   renderDCR();
   renderQty();
+  renderSpecs();
 }
 </script>
 <script>
@@ -3090,8 +3438,13 @@ function renderSelected() {
    ========================================================================== */
 const COLS = [
   { key:'idx',    lab:'#',       get:(p,i) => i + 1 },
+  { key:'kind',   lab:'type',    get:p => p.best ? 'best' : 'near-best' },
   { key:'cost',   lab:'Cost',    get:p => p.cost,   show:p => fmt.usd(p.cost) },
   { key:'carbon', lab:'CO₂e',    get:p => p.carbon, show:p => (p.carbon/1000).toFixed(1) + ' t' },
+  { key:'spans',  lab:'spans',   get:p => p.layout.num_spans },
+  { key:'girders',lab:'girders', get:p => p.layout.num_main_girders },
+  { key:'Ls',     lab:'Ls',      get:p => p.layout.main_girder_spacing_mm },
+  { key:'xgn',    lab:'XG/span', get:p => p.layout.num_secondary_beams },
   { key:'fc',     lab:"f'c",     get:p => p.info.fc },
   { key:'fy',     lab:'fy',      get:p => p.info.fy },
   { key:'h_mg',   lab:'h_mg',    get:p => p.info.h_mg },
@@ -3121,7 +3474,7 @@ const COLS = [
 
 function renderTable(P, A) {
   const order = P.map((p, i) => ({ p, i }));
-  const col = COLS.find(c => c.key === state.sort.key) || COLS[1];
+  const col = COLS.find(c => c.key === state.sort.key) || COLS.find(c => c.key === 'cost');
   order.sort((a, b) => {
     const va = col.get(a.p, a.i), vb = col.get(b.p, b.i);
     return (va > vb ? 1 : va < vb ? -1 : 0)*state.sort.dir;
@@ -3137,16 +3490,17 @@ function renderTable(P, A) {
     if (p === A.minCost) cls.push('minc');
     if (p === A.minCarbon) cls.push('minco2');
     let tag = '';
-    if (p === A.minCost) tag = '<span class="tag-pill" style="color:var(--cost)">min cost</span>';
-    else if (p === A.minCarbon) tag = '<span class="tag-pill" style="color:var(--carbon)">min CO₂</span>';
-    else if (p === A.pref) tag = '<span class="tag-pill" style="color:var(--struct)">preference</span>';
+    if (p === A.minCost) tag = '<span class="tag-pill" style="color:var(--cost)">lowest cost</span>';
+    else if (p === A.minCarbon) tag = '<span class="tag-pill" style="color:var(--carbon)">lowest CO₂e</span>';
+    else if (p === A.pref) tag = '<span class="tag-pill" style="color:var(--struct)">your balance</span>';
     return `<tr class="${cls.join(' ')}" data-idx="${i}">` +
       COLS.map(c => `<td>${c.show ? c.show(p, i) : c.get(p, i)}</td>`).join('') +
       `<td>${tag}</td></tr>`;
   }).join('');
 
   $('paretoTable').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
-  $('tblMeta').textContent = `${P.length} designs · sorted by ${col.lab}`;
+  const nb = P.filter(p => p.best).length;
+  $('tblMeta').textContent = `${nb} best, ${P.length - nb} near-best · sorted by ${col.lab}`;
 
   [...$('paretoTable').querySelectorAll('th[data-key]')].forEach(th => {
     th.addEventListener('click', () => {
@@ -3173,25 +3527,26 @@ function download(name, text, mime) {
 const stamp = () => new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
 
 function exportCSV() {
-  if (!state.result || !state.result.pareto.length) return toast('nothing to export yet');
+  if (!state.result || !state.result.options.length) return toast('nothing to export yet');
   const m = state.result.manifest, IN = state.result.IN;
   const lines = [
-    `# RC bridge NSGA-II Pareto front`,
+    `# RC bridge optimizer: best trade-offs and near-best options`,
     `# generated,${new Date().toISOString()}`,
     `# seed,${m.seed},population,${m.popSize},generations_run,${m.gensRun},evaluations,${m.evals}`,
     `# pMut,${m.pMut},pCx,${m.pCx},kTour,${m.kTour},elite,${m.elite},stopped_by,${m.stoppedBy}`,
-    `# bridge_length_m,${IN.bridge_length_mm/1000},lanes,${IN.num_lanes},spans,${IN.num_spans}`,
-    `# deck_width_m,${IN.deck_width_m.toFixed(3)},girders,${IN.num_main_girders},Ls_mm,${IN.main_girder_spacing_mm}`,
-    COLS.map(c => c.lab).join(','),
+    `# bridge_length_m,${IN.bridge_length_mm/1000},lanes,${IN.num_lanes},required_width_m,${IN.total_width_m.toFixed(3)},pier_height_m,${IN.pier_height_m}`,
+    `# spans,${IN.fix_spans || 'searched'},girders,${IN.fix_girders || 'searched'},cross_girders_per_span,${IN.fix_xg || 'searched'}`,
+    `# near_best_limit,${m.nearLimit}`,
+    COLS.map(c => c.lab === '#' ? 'option' : c.lab).join(','),
   ];
-  state.result.pareto.forEach((p, i) => {
+  state.result.options.forEach((p, i) => {
     lines.push(COLS.map(c => {
       const v = c.get(p, i);
       return typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(3)) : v;
     }).join(','));
   });
-  download(`pareto-front-seed${m.seed}-${stamp()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
-  toast('Pareto CSV downloaded');
+  download(`bridge-options-seed${m.seed}-${stamp()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+  toast('options CSV downloaded');
 }
 
 function exportJSON() {
@@ -3203,7 +3558,11 @@ function exportJSON() {
     inputs: r.IN,
     preference: { wCost: 1 - state.weight, wCarbon: state.weight },
     history: r.history,
-    pareto: r.pareto.map(p => ({ cost:p.cost, carbon:p.carbon, genome:p.g, info:p.info })),
+    options: r.options.map(p => ({
+      type: p.best ? 'best trade-off' : 'near-best', cost:p.cost, carbon:p.carbon,
+      layout: { spans:p.layout.num_spans, main_girders:p.layout.num_main_girders,
+                girder_spacing_mm:p.layout.main_girder_spacing_mm, cross_girders_per_span:p.layout.num_secondary_beams },
+      genome:p.g, info:p.info })),
   }, null, 2), 'application/json');
   toast('full run JSON downloaded');
 }
@@ -3229,6 +3588,7 @@ const HASH_MAP = {
   L:'bridgeLength', n:'numLanes', lw:'laneWidth', sh:'shoulder', sid:'sid', ta:'tAsp',
   ph:'pierHeight', cv:'cover', pop:'popSize', gen:'maxGen', stag:'stagLimit',
   pm:'pMut', pc:'pCx', kt:'kTour', el:'elite', sd:'seed', w:'weight',
+  gs:'fixSpans', gg:'fixGirders', gx:'fixXg',
 };
 function writeHash() {
   const q = Object.entries(HASH_MAP).map(([k, id]) => `${k}=${$(id).value}`).join('&');
@@ -3239,7 +3599,12 @@ function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   let any = false;
   for (const [k, id] of Object.entries(HASH_MAP)) {
-    if (q.has(k)) { $(id).value = q.get(k); any = true; }
+    if (/^fix/.test(id)) {
+      if (id === 'fixSpans') fillMenus();       // the menu depends on the length read above
+      $(id).value = q.get(k) || 'auto';
+      if ($(id).selectedIndex < 0) $(id).value = 'auto';
+    }
+    if (q.has(k)) { if (!/^fix/.test(id)) $(id).value = q.get(k); any = true; }
   }
   return any;
 }
@@ -3260,36 +3625,84 @@ const PRESETS = {
   thorough: { popSize:500, maxGen:500, stagLimit:40 },
 };
 
-function setTheme(t) {
+const themeNow = () => document.documentElement.dataset.theme;
+function paintTheme(t) {
   document.documentElement.dataset.theme = t;
-  $('themeBtn').textContent = t === 'paper' ? '◐ Blueprint' : '◑ Paper';
+  $('themeBtn').textContent = t === 'paper' ? '◐ Dark' : '◑ Light';
+  if (state.result && state.result.options.length) renderAll();
+  if (state.result) renderConvergence();
+}
+function setTheme(t) {
+  paintTheme(t);
   try { localStorage.setItem('bridge-theme', t); } catch (e) {}
-  if (state.result && state.result.pareto.length) {
-    renderPareto({ pts: state.result.pareto, dominated: state.result.dominated,
-                   anchors: anchorsOf(state.result.pareto), selIdx: state.selIdx });
-    renderConvergence(); renderDrawing(); renderQty();
-  }
+}
+const flipTheme = () => setTheme(themeNow() === 'paper' ? 'dark' : 'paper');
+
+/* the report prints in the light colours with every panel open */
+function setUpReport() {
+  let was = null;
+  addEventListener('beforeprint', () => {
+    if (was) return;
+    was = { theme: themeNow(), shut: [...document.querySelectorAll('details.panel:not([open])')] };
+    was.shut.forEach(d => { d.open = true; });
+    if (was.theme !== 'paper') paintTheme('paper');
+  });
+  addEventListener('afterprint', () => {
+    if (!was) return;
+    was.shut.forEach(d => { d.open = false; });
+    if (was.theme !== 'paper') paintTheme(was.theme);
+    was = null;
+  });
+}
+
+/* Back returns to the place the reader left, when they came from the research page */
+function setUpBack() {
+  let came = false;
+  try {
+    const r = new URL(document.referrer), home = new URL('../', location.href);
+    came = r.origin === home.origin && (r.pathname === home.pathname || r.pathname === home.pathname + 'index.html');
+  } catch (e) {}
+  if (!came || history.length < 2) return;
+  document.querySelectorAll('a.back').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const go = setTimeout(() => { location.href = a.href; }, 600);
+    addEventListener('pagehide', () => clearTimeout(go), { once: true });
+    history.back();
+  }));
 }
 
 function init() {
   renderReference();
   try {
     const t = localStorage.getItem('bridge-theme');
-    if (t) document.documentElement.dataset.theme = t;
+    if (t) document.documentElement.dataset.theme = t === 'paper' ? 'paper' : 'dark';
   } catch (e) {}
-  $('themeBtn').textContent = document.documentElement.dataset.theme === 'paper' ? '◐ Blueprint' : '◑ Paper';
+  paintTheme(themeNow());
+  setUpBack();
+  setUpReport();
+  fillMenus();
 
   readHash();
   renderDerived();
   updateWeight();
 
-  NUM_IDS.forEach(id => $(id).addEventListener('input', () => { clampInput($(id)); renderDerived(); }));
+  NUM_IDS.forEach(id => $(id).addEventListener('input', () => {
+    clampInput($(id));
+    if (id === 'bridgeLength') fillMenus();
+    renderDerived();
+  }));
+  ['fixSpans','fixGirders','fixXg'].forEach(id => $(id).addEventListener('change', renderDerived));
+  document.querySelectorAll('[data-osort]').forEach(b => b.addEventListener('click', () => {
+    state.cardSort = b.dataset.osort;
+    document.querySelectorAll('[data-osort]').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    if (state.result && state.result.options.length) renderCards(state.result.options, anchorsOf(state.result.pareto));
+  }));
   $('weight').addEventListener('input', updateWeight);
 
   $('runBtn').addEventListener('click', onRun);
   $('cancelBtn').addEventListener('click', onCancel);
-  $('themeBtn').addEventListener('click', () =>
-    setTheme(document.documentElement.dataset.theme === 'paper' ? 'blueprint' : 'paper'));
+  $('themeBtn').addEventListener('click', flipTheme);
   $('printBtn').addEventListener('click', () => window.print());
   $('diceBtn').addEventListener('click', () => {
     $('seed').value = Math.floor(Math.random()*4294967295) + 1;
@@ -3323,14 +3736,14 @@ function init() {
     if (e.key === 'Escape') { onCancel(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Enter' && !e.shiftKey) {
-      if (!e.target.closest('button, a, summary, [role="button"]')) onRun();
+      if (!e.target.closest('button, a, summary, select, [role="button"]')) onRun();
       return;
     }
     if (typing) return;
     if (e.key === 'ArrowLeft' && state.result)  { e.preventDefault(); selectIdx(state.selIdx - 1); }
     if (e.key === 'ArrowRight' && state.result) { e.preventDefault(); selectIdx(state.selIdx + 1); }
     if (e.key === 't' || e.key === 'T')
-      setTheme(document.documentElement.dataset.theme === 'paper' ? 'blueprint' : 'paper');
+      flipTheme();
     if (e.key === 'p' || e.key === 'P') window.print();
   });
 

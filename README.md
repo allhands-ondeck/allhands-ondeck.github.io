@@ -1,6 +1,6 @@
 # Parametric Design of Short-Span Bridge Decks
 
-A thesis at The American University in Cairo by Jana Refaie, Carla Farah, Ali Mohamed and Ahmed Tawfik, under the guidance of Dr. Khaled Nassar, Dr. May Haggag and Eng. Kareem AbdelHady.
+A thesis at The American University in Cairo by Ahmed Tawfik, Ali Mohamed, Carla Farah and Jana Refaie, under the guidance of Dr. Khaled Nassar, Dr. May Haggag and Eng. Kareem AbdelHady.
 
 - **Walkthrough:** https://allhands-ondeck.github.io
 - **Live optimizer:** https://allhands-ondeck.github.io/optimizer/

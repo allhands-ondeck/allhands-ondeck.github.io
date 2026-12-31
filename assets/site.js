@@ -93,7 +93,7 @@
     frame();
   }
 
-  /* ---- trade-off chart: optimizer output for a 14 m, two-lane bridge ---- */
+  /* ---- trade-off chart: optimizer output for a 50 m, three-lane bridge ---- */
   const usd = v => "$" + Math.round(v).toLocaleString("en-US");
   const tonnes = v => (v / 1000).toFixed(1) + " t";
   const svg = document.getElementById("front"), read = document.getElementById("frontRead"), D = window.FRONT;
@@ -102,26 +102,26 @@
     svg.replaceChildren();
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const m = { l: 52, r: 12, t: 14, b: 48 };
-    const X = v => m.l + (v - 24000) / 9000 * (W - m.l - m.r), Y = v => H - m.b - (v - 40000) / 35000 * (H - m.t - m.b);
-    for (let c = 24000; c <= 33000; c += small ? 3000 : 1000) el("text", { x: X(c), y: H - m.b + 22, "text-anchor": "middle" }, svg).textContent = "$" + c / 1000 + "k";
-    for (let b = 40000; b <= 75000; b += 10000) {
+    const X = v => m.l + (v - 140000) / 20000 * (W - m.l - m.r), Y = v => H - m.b - (v - 245000) / 40000 * (H - m.t - m.b);
+    for (let c = 140000; c <= 160000; c += small ? 10000 : 5000) el("text", { x: X(c), y: H - m.b + 22, "text-anchor": "middle" }, svg).textContent = "$" + c / 1000 + "k";
+    for (let b = 250000; b <= 280000; b += 10000) {
       el("line", { x1: m.l, x2: W - m.r, y1: Y(b), y2: Y(b), stroke: "#5d3c28" }, svg);
       el("text", { x: m.l - 10, y: Y(b) + 5, "text-anchor": "end" }, svg).textContent = b / 1000 + " t";
     }
     el("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, svg).textContent = "Cost";
-    for (const [c, b] of D.cloud) if (c <= 33000 && b <= 75000) el("circle", { cx: X(c), cy: Y(b), r: 3.4, fill: "#a58a6c", opacity: 0.55 }, svg);
-    el("path", { d: D.front.map((p, i) => (i ? "L" : "M") + X(p.c) + " " + Y(p.b)).join(""), fill: "none", stroke: "#f0b061", "stroke-width": 2 }, svg);
-    D.front.forEach((p, i) => el("circle", { class: "dot", cx: X(p.c), cy: Y(p.b), r: 6, fill: "#f0b061", stroke: "#35190d", "stroke-width": 2, "data-i": i }, svg));
+    for (const [c, b] of D.cloud) if (c <= 160000 && b <= 285000) el("circle", { cx: X(c), cy: Y(b), r: 3.4, fill: "#a58a6c", opacity: 0.55 }, svg);
+    el("path", { d: D.options.filter(p => p.best).map((p, i) => (i ? "L" : "M") + X(p.c) + " " + Y(p.b)).join(""), fill: "none", stroke: "#f0b061", "stroke-width": 2 }, svg);
+    [...D.options].reverse().forEach(p => el("circle", { class: "dot", cx: X(p.c), cy: Y(p.b), r: 6, fill: p.best ? "#f0b061" : "#35190d", stroke: p.best ? "#35190d" : "#f0b061", "stroke-width": p.best ? 2 : 2.5 }, svg));
     const ring = el("circle", { r: 11, fill: "none", stroke: "#fff5e6", "stroke-width": 2 }, svg);
     const show = i => {
-      const p = D.front[i];
+      const p = D.options[i];
       ring.setAttribute("cx", X(p.c)); ring.setAttribute("cy", Y(p.b));
-      read.textContent = `${usd(p.c)} and ${tonnes(p.b)} CO₂e: a ${p.h} × ${p.w} mm girder, concrete ${p.fc} MPa, steel ${p.fy} MPa`;
+      read.textContent = `Option ${i + 1} of ${D.options.length}, ${p.best ? "a best trade-off" : "near-best"}: ${usd(p.c)} and ${tonnes(p.b)} CO₂e. ${p.s} spans, ${p.g} girders of ${p.h} × ${p.w} mm, ${p.x} cross-girders per span.`;
     };
     const near = e => {
       const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
       let best = 0, bd = 1e9;
-      D.front.forEach((p, i) => { const d = Math.hypot(X(p.c) - x, Y(p.b) - y); if (d < bd) { bd = d; best = i; } });
+      D.options.forEach((p, i) => { const d = Math.hypot(X(p.c) - x, Y(p.b) - y); if (d < bd) { bd = d; best = i; } });
       if (bd < 90) { slider.value = best; show(best); }
     };
     svg.onpointermove = near; svg.onpointerdown = near;
@@ -129,9 +129,26 @@
     show(+slider.value);
   }
   const slider = document.getElementById("frontPick");
-  slider.max = D.front.length - 1; slider.value = D.front.length - 2;
-  document.getElementById("frontRows").innerHTML = D.front.map(p =>
-    `<tr><td>${usd(p.c)}</td><td>${tonnes(p.b)}</td><td>${p.h} × ${p.w} mm</td><td>${p.fc} MPa</td><td>${p.fy} MPa</td></tr>`).join("");
+  slider.max = D.options.length - 1; slider.value = 1;
+  document.getElementById("frontRows").innerHTML = D.options.map(p =>
+    `<tr><td>${p.best ? "Best trade-off" : "Near-best"}</td><td>${usd(p.c)}</td><td>${tonnes(p.b)}</td><td>${p.s}</td><td>${p.g}</td><td>${p.x} per span</td><td>${p.h} × ${p.w} mm</td><td>${p.fc} MPa</td><td>${p.fy} MPa</td></tr>`).join("");
   let cw = 0;
   new ResizeObserver(() => { const w = svg.parentNode.clientWidth; if (w !== cw) { cw = w; chart(); } }).observe(svg.parentNode);
+
+  /* ---- enlarge a figure without leaving the page ---- */
+  const viewer = document.getElementById("viewer");
+  if (viewer.showModal) {
+    const big = viewer.querySelector("img"), note = viewer.querySelector("p");
+    document.querySelectorAll("a.zoom").forEach(a => a.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const img = a.querySelector("img"), cap = a.closest("figure") && a.closest("figure").querySelector("figcaption");
+      big.src = a.href; big.alt = img.alt;
+      big.style.width = Math.round(img.getAttribute("width") * (img.getAttribute("width") < 720 ? 2 : 1)) + "px";
+      note.textContent = cap ? cap.textContent : "";
+      viewer.showModal();
+      viewer.querySelector(".pan").scrollTo(0, 0);
+    }));
+    viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
+  }
 })();
