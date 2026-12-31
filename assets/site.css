@@ -131,11 +131,7 @@ figcaption b { font-weight: 650; color: var(--ink); }
 .pair .plate { height: 250px; display: grid; place-items: center; }
 .pair .plate img { width: auto; height: auto; max-height: 210px; }
 .quads { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 56px); }
-.quads img { width: 100%; }
-.quads .wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
-.quads .wide img { max-width: 400px; margin-inline: auto; }
-.quads .wide figcaption { margin: 0; font-size: 19px; }
-.quads .wide a { display: block; width: fit-content; margin-top: 12px; color: #7a4416; font-weight: 600; }
+.quads img { width: 100%; aspect-ratio: 584 / 210; object-fit: contain; }
 
 /* enlarged figure */
 .viewer { border: 0; padding: 18px; border-radius: 18px; background: #fff; color: var(--ink); max-width: min(1400px, 96vw); max-height: 94vh; max-height: 94dvh; overflow: hidden; }
@@ -279,7 +275,7 @@ video { width: 100%; border-radius: 20px; background: #000; }
   .aim { min-height: 0; } .aim .stick { position: static; }
 }
 @media (max-width: 520px) {
-  .phases, .two, .notes, .quads, .quads .wide, .contact ul { grid-template-columns: 1fr; }
+  .phases, .two, .notes, .quads, .contact ul { grid-template-columns: 1fr; }
   .element > ol > li { padding: 24px 18px 22px 24px; }
   .element > ol > li::before { left: -10px; }
   .pair .plate { height: 200px; } .pair .plate img { max-height: 172px; }
