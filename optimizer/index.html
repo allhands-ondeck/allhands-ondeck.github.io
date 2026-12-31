@@ -1,0 +1,3358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RC Bridge NSGA-II Optimizer · Cost vs. Embodied Carbon</title>
+<meta name="description" content="Multi-objective optimization of reinforced-concrete bridge decks — cost vs. embodied carbon, AASHTO LRFD, NSGA-II." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   THEMES — "paper" (Pearl Jubilee drafting sheet) · "blueprint" (cyanotype)
+   ========================================================================== */
+:root {
+  --bg:        #F4ECD8;
+  --bg-2:      #EBE0C4;
+  --surface:   rgba(244,236,216,0.66);
+  --surface-2: #F4ECD8;
+  --ink:       #221A12;
+  --ink-2:     #6B5037;
+  --struct:    #523B28;
+  --tan:       #DBCAAE;
+  --line:      #B7A47A;
+  --line-2:    #D8C99E;
+  --cost:      #C0392B;
+  --carbon:    #286E2C;
+  --grid:      rgba(82,59,40,0.09);
+  --grain:     rgba(82,59,40,0.025);
+  --shadow:    0 1px 2px rgba(34,26,18,0.08), 0 8px 28px rgba(34,26,18,0.10);
+  --lift:      0 10px 26px rgba(34,26,18,0.14);
+  --focus:     #2E7D32;
+  --conc:      rgba(82,59,40,0.10);
+  --asph:      rgba(34,26,18,0.55);
+  --steel:     #C0392B;
+}
+:root[data-theme="blueprint"] {
+  --bg:        #0C1A26;
+  --bg-2:      #071119;
+  --surface:   rgba(255,255,255,0.035);
+  --surface-2: rgba(255,255,255,0.05);
+  --ink:       #E4F0F8;
+  --ink-2:     #8FAEC4;
+  --struct:    #7FC4EC;
+  --tan:       #17303F;
+  --line:      #2C5670;
+  --line-2:    #1E4157;
+  --cost:      #FF8E7A;
+  --carbon:    #63E0A6;
+  --grid:      rgba(127,196,236,0.11);
+  --grain:     rgba(127,196,236,0.030);
+  --shadow:    0 1px 2px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.45);
+  --lift:      0 12px 30px rgba(0,0,0,0.55);
+  --focus:     #63E0A6;
+  --conc:      rgba(127,196,236,0.10);
+  --asph:      rgba(228,240,248,0.30);
+  --steel:     #FF8E7A;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-feature-settings: "ss01" 1, "ss02" 1;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%) fixed;
+  background-color: var(--bg);
+  min-height: 100vh;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .35s ease, color .35s ease;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(var(--grain) 1px, transparent 1px),
+    radial-gradient(var(--grain) 1px, transparent 1px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 2px;
+}
+.wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 44px 32px 96px; }
+
+::selection { background: var(--struct); color: var(--bg); }
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
+
+/* ==========================================================================
+   HEADER
+   ========================================================================== */
+header { border-bottom: 1px solid var(--line); padding-bottom: 26px; margin-bottom: 22px; }
+.head-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.eyebrow .dot { color: var(--carbon); }
+h1 {
+  font-weight: 900; font-variation-settings: "opsz" 144;
+  font-size: clamp(34px, 5vw, 60px); line-height: 0.95; letter-spacing: -0.028em;
+  color: var(--struct); margin: 14px 0 12px;
+}
+h1 em { font-style: italic; font-weight: 400; color: var(--ink-2); }
+.lede { font-size: 16.5px; max-width: 760px; margin: 0; line-height: 1.55; }
+.lede strong { color: var(--struct); font-weight: 700; }
+
+.head-tools { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; padding: 9px 14px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink-2); cursor: pointer; border-radius: 2px;
+  transition: all .18s; white-space: nowrap;
+}
+.icon-btn:hover { border-color: var(--struct); color: var(--struct); background: var(--surface-2); }
+
+/* ==========================================================================
+   COMMAND BAR (sticky)
+   ========================================================================== */
+.command {
+  position: sticky; top: 0; z-index: 50;
+  margin: 0 0 26px; padding: 14px 18px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid var(--line); border-radius: 2px;
+  box-shadow: var(--shadow);
+  display: grid; grid-template-columns: auto auto 1fr auto; gap: 14px; align-items: center;
+}
+@media (max-width: 860px) { .command { grid-template-columns: 1fr 1fr; } .command .cmd-status { grid-column: 1/-1; } }
+
+button {
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; padding: 14px 26px;
+  border: 1px solid var(--struct); background: var(--struct); color: var(--bg);
+  cursor: pointer; transition: all .18s; border-radius: 2px;
+}
+button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); box-shadow: var(--lift); }
+button:active:not(:disabled) { transform: translateY(0); }
+button:disabled { opacity: .42; cursor: not-allowed; transform: none; box-shadow: none; }
+button.ghost { background: transparent; color: var(--struct); }
+button.ghost:hover:not(:disabled) { background: var(--struct); color: var(--bg); filter: none; }
+button.danger { border-color: var(--cost); background: transparent; color: var(--cost); }
+button.danger:hover:not(:disabled) { background: var(--cost); color: var(--bg); filter: none; }
+button.sm { padding: 8px 14px; font-size: 10.5px; letter-spacing: .1em; }
+
+.cmd-status {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-2);
+  letter-spacing: .06em; display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.cmd-status .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .14em;
+  text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--line);
+  border-radius: 2px; color: var(--ink-2); white-space: nowrap;
+}
+.badge.on { border-color: var(--carbon); color: var(--carbon); }
+.badge.warn { border-color: var(--cost); color: var(--cost); }
+
+.meters { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+.meter-row { display: flex; align-items: center; gap: 8px; }
+.meter-lab {
+  font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-2); width: 42px; text-align: right;
+}
+.meter { flex: 1; height: 5px; background: var(--conc); border-radius: 3px; overflow: hidden; }
+.meter > i { display: block; height: 100%; width: 0%; border-radius: 3px; transition: width .18s ease-out; }
+.meter.gen > i  { background: linear-gradient(90deg, var(--struct), var(--carbon)); }
+.meter.stag > i { background: linear-gradient(90deg, var(--tan), var(--cost)); }
+
+.spinner {
+  display: inline-block; width: 11px; height: 11px; flex: none;
+  border: 2px solid var(--line-2); border-top-color: var(--struct);
+  border-radius: 50%; animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ==========================================================================
+   SECTIONS / PANELS
+   ========================================================================== */
+section, details.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 2px;
+  margin-bottom: 22px; box-shadow: var(--shadow); position: relative;
+}
+section { padding: 30px 34px; }
+section::before, details.panel::before {
+  content: ""; position: absolute; top: -1px; left: 12px; right: 12px; height: 4px;
+  background: repeating-linear-gradient(90deg, var(--struct) 0, var(--struct) 6px, transparent 6px, transparent 12px);
+  opacity: .32;
+}
+.sec-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--carbon);
+  letter-spacing: .18em; margin-bottom: 4px;
+}
+h2 {
+  font-weight: 700; font-variation-settings: "opsz" 32; font-size: 26px;
+  letter-spacing: -0.022em; color: var(--struct); margin: 0 0 6px;
+}
+h2 .meta {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 400;
+  letter-spacing: .1em; color: var(--ink-2); margin-left: 10px; text-transform: uppercase;
+}
+.sec-desc { color: var(--ink-2); font-size: 14px; margin: 0 0 24px; max-width: 760px; }
+.sec-desc em { color: var(--ink); }
+
+summary {
+  cursor: pointer; list-style: none; padding: 22px 34px; display: flex;
+  align-items: center; gap: 16px; user-select: none; transition: background .18s;
+}
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--surface-2); }
+summary .marker {
+  font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--carbon);
+  transition: transform .25s; flex: none;
+}
+details[open] > summary .marker { transform: rotate(45deg); }
+summary .sum-title { font-size: 21px; color: var(--struct); font-weight: 700; letter-spacing: -.015em; }
+summary .sum-meta {
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-2);
+  letter-spacing: .12em; text-transform: uppercase; margin-left: auto; text-align: right;
+}
+details.panel > .body { padding: 0 34px 30px; }
+
+/* ==========================================================================
+   FORM GRID
+   ========================================================================== */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 20px 26px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--struct); display: flex;
+  justify-content: space-between; align-items: baseline; gap: 8px;
+}
+.field-label .unit { color: var(--ink-2); font-weight: 400; text-transform: none; letter-spacing: 0; }
+input[type="number"], input[type="text"], select {
+  font-family: 'JetBrains Mono', monospace; font-size: 14px; padding: 10px 12px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  border-radius: 2px; transition: border-color .18s, background .18s, box-shadow .18s; width: 100%;
+}
+input:focus, select:focus {
+  outline: none; border-color: var(--struct);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--struct) 18%, transparent);
+}
+input[aria-invalid="true"] { border-color: var(--cost); }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+.constraint {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-2);
+  letter-spacing: .03em; font-style: italic; line-height: 1.4;
+}
+.hint { font-style: italic; font-size: 12px; color: var(--ink-2); }
+.field input[readonly], .ro-value {
+  background: var(--conc); border: 1px solid var(--line-2); color: var(--ink-2);
+  cursor: default; font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+  padding: 9px 12px; border-radius: 2px; width: 100%; overflow-x: auto; white-space: nowrap;
+}
+.field-group-header {
+  grid-column: 1/-1; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--carbon);
+  border-bottom: 1px dashed var(--line); padding-bottom: 6px; margin-top: 10px;
+}
+.field-group-header:first-child { margin-top: 0; }
+
+/* preference slider */
+.slider-block {
+  grid-column: 1/-1; padding: 18px 20px; background: var(--conc);
+  border: 1px dashed var(--line); border-radius: 2px;
+}
+.slider-row { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
+.slider-label { font-size: 13.5px; color: var(--ink-2); font-style: italic; white-space: nowrap; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: transparent;
+  outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--cost) 0%, var(--line-2) 50%, var(--carbon) 100%);
+}
+input[type="range"]::-moz-range-track {
+  height: 5px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--cost) 0%, var(--line-2) 50%, var(--carbon) 100%);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7.5px; border-radius: 50%;
+  background: var(--struct); border: 3px solid var(--bg);
+  box-shadow: 0 2px 6px rgba(0,0,0,.28); transition: transform .15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--struct);
+  border: 3px solid var(--bg); box-shadow: 0 2px 6px rgba(0,0,0,.28);
+}
+.wreadout {
+  text-align: center; margin-top: 12px; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--struct);
+}
+
+/* derived geometry strip */
+.derived {
+  grid-column: 1/-1; display: grid; gap: 1px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  background: var(--line-2); border: 1px solid var(--line); border-radius: 2px; overflow: hidden;
+}
+.dcell { background: var(--surface-2); padding: 11px 13px; }
+.dcell .dk {
+  font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-2); margin-bottom: 3px;
+}
+.dcell .dv { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--struct); font-weight: 500; }
+.dcell.flag { background: color-mix(in srgb, var(--cost) 12%, var(--surface-2)); }
+.dcell.flag .dv { color: var(--cost); }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ==========================================================================
+   RESULTS — scenario cards
+   ========================================================================== */
+.results { display: none; }
+.results.shown { display: block; animation: rise .45s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 8px; }
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface-2); border: 1px solid var(--line); padding: 20px 22px 22px;
+  border-radius: 2px; position: relative; cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--lift); }
+.card.k-cost   { border-top: 4px solid var(--cost); }
+.card.k-pref   { border-top: 4px solid var(--struct); }
+.card.k-carbon { border-top: 4px solid var(--carbon); }
+.card.active { box-shadow: 0 0 0 2px var(--struct), var(--lift); }
+.card .sc-tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.card h3 {
+  font-weight: 700; font-variation-settings: "opsz" 32; font-size: 21px;
+  color: var(--struct); margin: 0 0 14px; letter-spacing: -.015em;
+}
+.card h3 em { font-style: italic; font-weight: 400; }
+.bigmetric { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; }
+.bigmetric .k {
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.bigmetric .v { font-weight: 700; font-size: 23px; color: var(--struct); letter-spacing: -.01em; }
+.delta { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .04em; }
+.delta.up { color: var(--cost); } .delta.down { color: var(--carbon); } .delta.zero { color: var(--ink-2); }
+.metric {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 5px 0; border-bottom: 1px dotted var(--line-2); font-size: 13.5px;
+}
+.metric:last-child { border-bottom: none; }
+.metric .k {
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.metric .v { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 12.5px; color: var(--ink); text-align: right; }
+
+/* ==========================================================================
+   CHART CARDS
+   ========================================================================== */
+.chart-card {
+  background: var(--surface-2); border: 1px solid var(--line); padding: 20px 20px 14px;
+  margin-bottom: 18px; border-radius: 2px;
+}
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.chart-card h3 { font-weight: 700; font-size: 17px; color: var(--struct); margin: 0 0 3px; }
+.chart-card .sub {
+  font-size: 11.5px; font-family: 'JetBrains Mono', monospace; color: var(--ink-2); letter-spacing: .05em;
+}
+svg.chart { width: 100%; height: auto; display: block; font-family: 'JetBrains Mono', monospace; touch-action: manipulation; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-2); letter-spacing: .06em; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.seg button {
+  border: none; border-radius: 0; background: transparent; color: var(--ink-2);
+  padding: 7px 12px; font-size: 10px; letter-spacing: .1em; font-weight: 500;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--struct); color: var(--bg); font-weight: 700; }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--conc); transform: none; box-shadow: none; filter: none; }
+
+.tooltip {
+  position: fixed; z-index: 90; pointer-events: none; opacity: 0;
+  transform: translate(-50%, calc(-100% - 14px)); transition: opacity .12s;
+  background: var(--struct); color: var(--bg); padding: 9px 12px; border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.55;
+  box-shadow: var(--lift); max-width: 280px; white-space: pre;
+}
+.tooltip.show { opacity: 1; }
+
+/* ==========================================================================
+   DRAFTING SHEET
+   ========================================================================== */
+.sheet-wrap { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 1080px) { .sheet-wrap { grid-template-columns: 1fr; } }
+.sheet {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 2px; padding: 0; overflow: hidden;
+}
+.sheet-tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--conc); flex-wrap: wrap; }
+.sheet-tabs button {
+  flex: 1; border: none; border-radius: 0; background: transparent; color: var(--ink-2);
+  padding: 12px 10px; font-size: 10px; letter-spacing: .12em; min-width: 110px;
+}
+.sheet-tabs button + button { border-left: 1px solid var(--line); }
+.sheet-tabs button[aria-pressed="true"] { background: var(--surface-2); color: var(--struct); font-weight: 700; box-shadow: inset 0 -3px 0 var(--carbon); }
+.sheet-tabs button:hover:not([aria-pressed="true"]) { background: var(--surface-2); transform: none; box-shadow: none; filter: none; }
+.sheet-body { padding: 14px 16px 8px; }
+.sheet-foot {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--line-2); padding: 10px 16px;
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+
+/* DCR bars */
+.dcr-list { display: flex; flex-direction: column; gap: 9px; }
+.dcr {
+  display: grid; grid-template-columns: 1fr; gap: 4px;
+}
+.dcr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dcr-name { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.dcr-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--struct); }
+.dcr-track { height: 7px; background: var(--conc); border-radius: 4px; position: relative; overflow: hidden; }
+.dcr-track > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .5s cubic-bezier(.22,1,.36,1); }
+.dcr-track::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 82%;
+  width: 1px; background: var(--ink-2);
+}
+.dcr.ok   > .dcr-track > i { background: var(--carbon); }
+.dcr.tight> .dcr-track > i { background: linear-gradient(90deg, var(--carbon), #E0A020); }
+.dcr.over > .dcr-track > i { background: var(--cost); }
+.dcr.over .dcr-val { color: var(--cost); }
+
+/* quantities */
+.qbar { display: flex; height: 26px; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; margin: 6px 0 10px; }
+.qbar > i { display: block; transition: width .5s cubic-bezier(.22,1,.36,1); position: relative; }
+.qlegend { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 5px 14px; }
+.qrow { display: flex; align-items: baseline; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-2); }
+.qrow i { width: 9px; height: 9px; flex: none; border-radius: 2px; }
+.qrow b { color: var(--ink); font-weight: 500; margin-left: auto; }
+
+/* ==========================================================================
+   TABLE
+   ========================================================================== */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line-2); border-radius: 2px; }
+table.pareto { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+table.pareto th {
+  text-align: left; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  font-size: 9.5px; color: var(--ink-2); padding: 9px 10px; border-bottom: 1.5px solid var(--struct);
+  background: var(--conc); position: sticky; top: 0; cursor: pointer; white-space: nowrap;
+}
+table.pareto th:hover { color: var(--struct); }
+table.pareto th .arr { opacity: .45; }
+table.pareto td { padding: 6px 10px; border-bottom: 1px dotted var(--line-2); white-space: nowrap; }
+table.pareto tbody tr { cursor: pointer; transition: background .12s; }
+table.pareto tbody tr:hover { background: var(--conc); }
+table.pareto tr.sel td { background: color-mix(in srgb, var(--struct) 16%, transparent); font-weight: 700; }
+table.pareto tr.minc  td:nth-child(2) { color: var(--cost); font-weight: 700; }
+table.pareto tr.minco2 td:nth-child(3) { color: var(--carbon); font-weight: 700; }
+.tag-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em;
+  padding: 2px 6px; border-radius: 2px; border: 1px solid currentColor; text-transform: uppercase;
+}
+
+/* ==========================================================================
+   MISC
+   ========================================================================== */
+.empty { padding: 26px; text-align: center; color: var(--ink-2); font-style: italic; }
+.kbd {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; border: 1px solid var(--line);
+  border-bottom-width: 2px; border-radius: 3px; padding: 2px 5px; color: var(--ink-2);
+}
+footer {
+  margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line);
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-2);
+  letter-spacing: .08em; text-align: center; line-height: 1.9;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+  background: var(--struct); color: var(--bg); padding: 12px 20px; border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: .06em;
+  box-shadow: var(--lift); opacity: 0; pointer-events: none; transition: all .3s cubic-bezier(.22,1,.36,1); z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.back { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+.back:hover { color: var(--struct); border-color: var(--struct); }
+.chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 700px) {
+  .wrap { padding: 24px max(14px, env(safe-area-inset-right)) 72px max(14px, env(safe-area-inset-left)); }
+  section { padding: 24px 18px; }
+  summary { padding: 18px; gap: 12px; }
+  summary .sum-title { font-size: 18px; }
+  summary .sum-meta { display: none; }
+  details.panel > .body { padding: 0 18px 24px; }
+  h2 .meta { display: block; margin: 4px 0 0; }
+  input[type="number"], input[type="text"], select { font-size: 16px; }
+  .grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 18px 16px; }
+  #refGrid { grid-template-columns: 1fr; }
+  .command { padding: 10px 12px; gap: 10px; }
+  .command > button { padding: 12px 10px; }
+  .cmd-status { flex-wrap: wrap; }
+  #tradeBadge { white-space: normal; display: inline-block; line-height: 1.7; }
+  .cmd-status .txt { white-space: normal; }
+  .cmd-status .badge, .meters { display: none; }
+  .slider-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .slider-row input { grid-column: 1/-1; grid-row: 2; }
+  .slider-row .slider-label:last-child { text-align: right; }
+  .chart-card { padding: 16px 12px 12px; }
+  .chart-scroll svg.chart { min-width: 640px; }
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1; padding: 11px 4px; letter-spacing: .04em; }
+}
+
+@media (max-height: 500px) {
+  .command { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001s !important; transition-duration: .001s !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ==========================================================================
+   PRINT — report mode
+   ========================================================================== */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #000; }
+  body::before, .command, .head-tools, .chips, .seg, .sheet-tabs, button { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  section, details.panel, .chart-card, .card, .sheet { break-inside: avoid; box-shadow: none; background: #fff; }
+  details.panel > .body { display: block !important; }
+  .results { display: block !important; }
+  .sheet-body { display: block !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================================================================== HEADER -->
+  <header>
+    <div class="head-top">
+      <div>
+        <div class="eyebrow"><a class="back" href="../">← The research</a> <span class="dot">·</span> RC&nbsp;BRIDGE&nbsp;DESIGN <span class="dot">·</span> NSGA-II <span class="dot">·</span> AASHTO&nbsp;LRFD</div>
+        <h1>Multi-Objective <em>Bridge Deck</em><br/>Optimization</h1>
+      </div>
+      <div class="head-tools">
+        <button class="icon-btn" id="themeBtn" title="Toggle drafting paper / blueprint (T)">◐ Blueprint</button>
+        <button class="icon-btn" id="printBtn" title="Print report (P)">⎙ Report</button>
+      </div>
+    </div>
+    <p class="lede">
+      Minimize <strong>cost</strong> and <strong>embodied carbon</strong> simultaneously across
+      concrete grade, steel grade and section geometry, using a non-dominated sorting genetic
+      algorithm. Every design on the front is a fully checked AASHTO LRFD section — the front
+      itself is the answer, and the slider only chooses <em>where on it you prefer to stand</em>.
+    </p>
+  </header>
+
+  <!-- ================================================================== COMMAND BAR -->
+  <div class="command" role="region" aria-label="Run controls">
+    <button id="runBtn" title="Run the optimizer (Enter)">▶&nbsp; Run NSGA-II</button>
+    <button class="danger sm" id="cancelBtn" disabled title="Stop the current run (Esc)">■ Stop</button>
+    <div class="cmd-status" aria-live="polite">
+      <span id="spin" hidden><span class="spinner"></span></span>
+      <span class="txt" id="runStatus">idle · awaiting input</span>
+      <span class="badge" id="engineBadge">engine: —</span>
+      <span class="badge" id="seedBadge">seed: —</span>
+    </div>
+    <div class="meters">
+      <div class="meter-row">
+        <span class="meter-lab">gen</span>
+        <div class="meter gen"><i id="mGen"></i></div>
+      </div>
+      <div class="meter-row">
+        <span class="meter-lab">stall</span>
+        <div class="meter stag"><i id="mStag"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== §01 PRIMARY -->
+  <section>
+    <div class="sec-num">§ 01 · PRIMARY INPUTS</div>
+    <h2>Bridge geometry &amp; preference <span class="meta">required</span></h2>
+    <p class="sec-desc">
+      Three inputs drive the whole run. Lane count sets the deck width and therefore the number of
+      main girders; the weight slider biases which front member is recommended without restricting
+      the search. Derived geometry updates as you type.
+    </p>
+    <div class="grid">
+      <div class="field">
+        <label class="field-label" for="bridgeLength">Bridge Length <span class="unit">m</span></label>
+        <input type="number" id="bridgeLength" value="50" min="10" max="120" step="1" />
+        <div class="hint">spans auto-set ≈ 1 per 10&nbsp;m</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="numLanes">Number of Lanes <span class="unit">—</span></label>
+        <input type="number" id="numLanes" value="3" min="1" max="6" step="1" />
+        <div class="hint">drives width → girder count</div>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-row">
+          <span class="slider-label">cost-leaning</span>
+          <input type="range" id="weight" min="0" max="100" step="1" value="50"
+                 aria-label="Preference weight between cost and carbon" />
+          <span class="slider-label">carbon-leaning</span>
+        </div>
+        <div class="wreadout">
+          w<sub>cost</sub> = <span id="wCostVal">0.50</span> &nbsp;/&nbsp;
+          w<sub>carbon</sub> = <span id="wCarbonVal">0.50</span>
+          <span style="color:var(--ink-2)">&nbsp; · &nbsp;re-picks the recommendation live, no re-run needed</span>
+        </div>
+      </div>
+
+      <div class="derived" id="derived" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================================================================== §02 ADVANCED -->
+  <details class="panel">
+    <summary>
+      <span class="marker">+</span>
+      <span class="sum-title">Advanced inputs</span>
+      <span class="sum-meta">§ 02 · OPTIONAL</span>
+    </summary>
+    <div class="body">
+      <p class="sec-desc">
+        Override defaults when project conditions warrant. AASHTO LRFD conventions, metric throughout.
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label class="field-label" for="laneWidth">Lane Width <span class="unit">m</span></label>
+          <input type="number" id="laneWidth" value="3.65" min="2.7" max="4.5" step="0.05" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="shoulder">Shoulder per Side <span class="unit">m</span></label>
+          <input type="number" id="shoulder" value="0.5" min="0" max="3" step="0.1" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="sid">Barrier SID per Side <span class="unit">kN/m</span></label>
+          <input type="number" id="sid" value="1.5" min="0" max="5" step="0.1" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="tAsp">Asphalt Thickness <span class="unit">mm</span></label>
+          <input type="number" id="tAsp" value="80" min="40" max="200" step="5" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="pierHeight">Pier Height <span class="unit">m</span></label>
+          <input type="number" id="pierHeight" value="6" min="2" max="20" step="0.5" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="cover">Cover <span class="unit">mm</span></label>
+          <input type="number" id="cover" value="40" min="25" max="75" step="5" />
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- ================================================================== §03 GA -->
+  <details class="panel">
+    <summary>
+      <span class="marker">+</span>
+      <span class="sum-title">GA hyperparameters</span>
+      <span class="sum-meta">§ 03 · ADVANCED — DEFAULTS ARE SANE</span>
+    </summary>
+    <div class="body">
+      <p class="sec-desc">
+        NSGA-II controls. Larger populations explore more thoroughly at the cost of runtime;
+        the stagnation limit terminates early once the front stops improving. The
+        <em>seed</em> makes any run bit-for-bit reproducible — quote it in your thesis and the
+        exact same front comes back.
+      </p>
+      <div class="chips">
+        <button class="icon-btn" data-preset="quick">⚡ Quick sweep · 120×120</button>
+        <button class="icon-btn" data-preset="default">◆ Default · 300×500</button>
+        <button class="icon-btn" data-preset="thorough">⛭ Thorough · 500×500</button>
+      </div>
+      <div class="grid" style="margin-top:22px">
+        <div class="field">
+          <label class="field-label" for="popSize">Population Size</label>
+          <input type="number" id="popSize" value="300" min="20" max="800" step="10" />
+          <div class="constraint">Designs evaluated per generation — larger = better coverage, slower</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="maxGen">Max Generations</label>
+          <input type="number" id="maxGen" value="500" min="10" max="2000" step="5" />
+          <div class="constraint">Upper bound on evolution cycles before forced stop</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="stagLimit">Stagnation Limit</label>
+          <input type="number" id="stagLimit" value="20" min="3" max="200" step="1" />
+          <div class="constraint">Stop after this many generations with no front improvement</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="pMut">Mutation Probability</label>
+          <input type="number" id="pMut" value="0.10" min="0.01" max="0.50" step="0.01" />
+          <div class="constraint">Per-gene chance of random reset — drives exploration</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="pCx">Crossover Probability</label>
+          <input type="number" id="pCx" value="0.90" min="0.50" max="1.00" step="0.05" />
+          <div class="constraint">Chance two parents combine genes — drives exploitation</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="kTour">Tournament Size <em>k</em></label>
+          <input type="number" id="kTour" value="5" min="2" max="8" step="1" />
+          <div class="constraint">Candidates per parent selection — higher = stronger pressure</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="elite">Elite Count</label>
+          <input type="number" id="elite" value="2" min="0" max="20" step="1" />
+          <div class="constraint">Top designs preserved verbatim into the next generation</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="seed">Random Seed <span class="unit">reproducibility</span></label>
+          <input type="number" id="seed" value="20260725" min="1" max="4294967295" step="1" />
+          <div class="constraint">Same seed + same inputs ⇒ identical front. Dice button randomizes.</div>
+        </div>
+      </div>
+      <div class="chips">
+        <button class="icon-btn" id="diceBtn">⚄ New random seed</button>
+        <button class="icon-btn" id="linkBtn">⚯ Copy reproducible link</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- ================================================================== §04 REFERENCE -->
+  <details class="panel">
+    <summary>
+      <span class="marker">+</span>
+      <span class="sum-title">Design space, constraints &amp; material data</span>
+      <span class="sum-meta">§ 04 · GENERATED FROM THE KERNEL</span>
+    </summary>
+    <div class="body">
+      <p class="sec-desc">
+        Every table below is <em>rendered directly from the optimizer's own constants at load time</em>,
+        so this reference cannot drift out of step with the code that runs. To change the design
+        space, edit the <code class="mono">CHOICES</code> / <code class="mono">MATERIALS</code>
+        declarations in the kernel and this section follows automatically.
+      </p>
+      <div class="grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <!-- ================================================================== RESULTS -->
+  <div class="results" id="results">
+
+    <section>
+      <div class="sec-num">§ 05 · RECOMMENDATIONS</div>
+      <h2>Three anchors on the front <span class="meta">click a card to inspect it</span></h2>
+      <p class="sec-desc">
+        The cost-minimizing end, the carbon-minimizing end, and the member your preference weight
+        selects. Percentages are measured against the currently selected design, so you can read the
+        real price of carbon along this front.
+      </p>
+      <div class="cards" id="cards"></div>
+      <div class="chips">
+        <span class="badge" id="tradeBadge"></span>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-num">§ 06 · PARETO FRONT</div>
+      <h2>Cost vs. embodied carbon <span class="meta">non-dominated trade-off</span></h2>
+      <p class="sec-desc">
+        Each marker is a feasible, fully code-checked design that nothing else beats on both
+        objectives at once. Click or arrow-key through them — the drafting sheet below redraws to
+        the design you land on. A fully converged population collapses onto the front itself; if
+        you stop a run early, the surviving dominated designs appear as faint markers behind it.
+      </p>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>Trade-off curve</h3>
+            <div class="sub">USD vs. kgCO<sub>2</sub>e · <span class="kbd">←</span> <span class="kbd">→</span> to walk the front</div>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--cost)"></i>min cost</span>
+            <span><i style="background:var(--struct)"></i>preference</span>
+            <span><i style="background:var(--carbon)"></i>min carbon</span>
+            <span id="legDom" hidden><i style="background:var(--line);opacity:.6"></i>dominated</span>
+          </div>
+        </div>
+        <div class="chart-scroll"><svg class="chart" id="paretoChart" viewBox="0 0 760 470" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-label="Pareto front scatter plot of cost against embodied carbon"></svg></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-num">§ 07 · SELECTED DESIGN</div>
+      <h2>Drafting sheet <span class="meta" id="selMeta"></span></h2>
+      <p class="sec-desc">
+        The optimizer's chosen section, drawn to scale from the actual decision variables — girder
+        spacing, slab thickness, bar diameters and spacings, pier dimensions. Utilization bars show
+        how hard every code check is working: a bar at 1.00 is a member sized exactly to its demand,
+        which is what an efficient optimum should look like.
+      </p>
+      <div class="sheet-wrap">
+        <div class="sheet">
+          <div class="sheet-tabs" role="group" aria-label="Drawing views">
+            <button data-view="section" aria-pressed="true">▤ Deck cross-section</button>
+            <button data-view="bent" aria-pressed="false">⊥ Pier bent</button>
+            <button data-view="elev" aria-pressed="false">▬ Longitudinal</button>
+          </div>
+          <div class="sheet-body">
+            <div class="chart-scroll"><svg class="chart" id="drawing" viewBox="0 0 760 430" preserveAspectRatio="xMidYMid meet"
+                 role="img" aria-label="Scaled structural drawing of the selected design"></svg></div>
+          </div>
+          <div class="sheet-foot">
+            <span id="sheetTitle">—</span>
+            <span id="sheetScale">SCALE —</span>
+            <button class="icon-btn sm" id="svgBtn" style="padding:4px 9px">↓ SVG</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="chart-card" style="margin:0">
+            <div class="chart-head" style="margin-bottom:14px">
+              <div><h3>Utilization</h3><div class="sub">demand ÷ capacity · 1.00 = exact</div></div>
+            </div>
+            <div class="dcr-list" id="dcrList"></div>
+          </div>
+          <div class="chart-card" style="margin:0">
+            <div class="chart-head" style="margin-bottom:10px">
+              <div><h3>Quantities</h3><div class="sub" id="qtyTotals">—</div></div>
+            </div>
+            <div id="qtyBlock"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-num">§ 08 · CONVERGENCE</div>
+      <h2>Search history <span class="meta">per generation</span></h2>
+      <p class="sec-desc">
+        Best-of-front for each objective, plus the exact 2-D <em>hypervolume</em> of the front against
+        a reference point fixed at initialization. Hypervolume is the honest convergence measure:
+        it rises when the front pushes outward <em>or</em> spreads, and flattening means genuinely
+        converged rather than merely stuck on one endpoint.
+      </p>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 id="convTitle">Objectives per generation</h3>
+            <div class="sub">solid: min cost · dashed: min carbon</div>
+          </div>
+          <div class="seg" role="group" aria-label="Convergence metric">
+            <button data-conv="obj" aria-pressed="true">OBJECTIVES</button>
+            <button data-conv="hv" aria-pressed="false">HYPERVOLUME</button>
+            <button data-conv="pop" aria-pressed="false">FRONT SIZE</button>
+          </div>
+        </div>
+        <div class="chart-scroll"><svg class="chart" id="convChart" viewBox="0 0 760 360" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-label="Convergence history chart"></svg></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-num">§ 09 · PARETO TABLE</div>
+      <h2>All non-dominated designs <span class="meta" id="tblMeta"></span></h2>
+      <p class="sec-desc">Click any header to sort, any row to select. Export carries the full run manifest.</p>
+      <div class="chips" style="margin:0 0 14px">
+        <button class="icon-btn" id="csvBtn">↓ Pareto CSV</button>
+        <button class="icon-btn" id="jsonBtn">↓ Full run JSON</button>
+      </div>
+      <div class="table-scroll">
+        <table class="pareto" id="paretoTable"></table>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    NSGA-II · Deb et&nbsp;al. 2002 &nbsp;·&nbsp; AASHTO LRFD Bridge Design Specifications<br/>
+    <span id="footManifest">no run yet</span><br/>
+    <span style="opacity:.7">
+      <span class="kbd">Enter</span> run &nbsp; <span class="kbd">Esc</span> stop &nbsp;
+      <span class="kbd">←</span><span class="kbd">→</span> walk front &nbsp;
+      <span class="kbd">T</span> theme &nbsp; <span class="kbd">P</span> report
+    </span>
+  </footer>
+</div>
+
+<div class="tooltip mono" id="tooltip" role="status"></div>
+<div class="toast mono" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+   KERNEL — one self-contained factory holding the engineering model, the
+   NSGA-II search, and all reference metadata.
+
+   It is written as a single function on purpose: KERNEL.toString() is enough
+   to reconstruct the entire solver inside a Web Worker, so there is exactly one
+   copy of the physics in this file. The worker and the main-thread fallback run
+   byte-identical code.
+   ========================================================================== */
+function KERNEL() {
+
+/* ---- seeded RNG (mulberry32) — reproducible runs -------------------------- */
+let RND = Math.random;
+function makeRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---- material database ---------------------------------------------------- */
+const CONCRETE_DATA = { 30:[135.0,280.0], 35:[148.0,315.0], 40:[162.0,360.0], 50:[185.0,440.0] };
+const STEEL_DATA    = { 280:[0.88,1.85], 355:[0.97,1.94], 400:[1.06,2.02],
+                        420:[1.11,2.05], 460:[1.22,2.12], 550:[1.48,2.24] };
+const STEEL_DENSITY = 7850.0;
+
+/* ---- decision variables (single source of truth for the §04 reference) ---- */
+const CHOICES = [
+  { key:'fc',     label:"f'c — concrete grade",        unit:'MPa', values:[30,35,40,50],
+    note:'AASHTO normal-weight' },
+  { key:'fy',     label:'fy — steel grade',            unit:'MPa', values:[280,355,400,420,460,550],
+    note:'ASTM A615' },
+  { key:'h_mg',   label:'h_mg — main girder depth',    unit:'mm',  values:[800,900,1000,1200,1400,1600,1800,2000,2400,2800] },
+  { key:'b_mg',   label:'b_mg — main girder width',    unit:'mm',  values:[300,350,400,500] },
+  { key:'ts',     label:'ts — deck slab thickness',    unit:'mm',  values:[175,200,225,250,275,300] },
+  { key:'h_xg_f', label:'h_xg/h_mg — X-girder factor', unit:'—',   values:[0.50,0.65,0.75],
+    note:'product rounded up to nearest 50 mm' },
+  { key:'b_xg',   label:'b_xg — X-girder width',       unit:'mm',  values:[250,300,350] },
+  { key:'pier_b', label:'pier_b — pier width',         unit:'mm',  values:[800,1000,1200,1400] },
+  { key:'beam_h', label:'beam_h — frame beam depth',   unit:'mm',  values:[1200,1400,1600,1800] },
+  { key:'dias',   label:'Ø — primary bar diameter',    unit:'mm',  values:[16,20,25,32],
+    note:'used for X-girders, piers and frame beams; main girder, slab and cantilever bars are auto-sized from the 9-size table below' },
+];
+const CHOICE_BOUNDS = CHOICES.map(c => c.values.length);
+const DESIGN_SPACE_SIZE = CHOICE_BOUNDS.reduce((a,b) => a*b, 1);
+
+const BAR_ORDER = [10,12,16,18,20,22,25,28,32];
+const BAR_TABLE = {}; BAR_ORDER.forEach(d => { BAR_TABLE[d] = Math.PI*d*d/4; });
+
+/* ---- fixed engineering constants ------------------------------------------ */
+const GAMMA_C = 25.0, GAMMA_ASP = 22.0;
+const PED_LL = 5.0, AASHTO_MID = 145.0, IM_PCT = 0.33;
+const LF_DC = 1.25, LF_LL = 1.75;
+const PHI_F = 0.90, PHI_V = 0.90;
+const CVR_SLAB = 40.0, PHI_STIRRUP = 10.0;
+const MAX_LAYERS = 4;      // practical limit on layers of tension bars in one face
+const EPS_MIN = 0.004;     // minimum net tensile strain, flexural members
+
+const CONSTANTS = [
+  { label:'γ_c — concrete unit weight', value:GAMMA_C,    unit:'kN/m³' },
+  { label:'γ_asp — asphalt unit weight',value:GAMMA_ASP,  unit:'kN/m³' },
+  { label:'Pedestrian live load',       value:PED_LL,     unit:'kN/m²' },
+  { label:'AASHTO mid wheel load',      value:AASHTO_MID, unit:'kN' },
+  { label:'Impact factor IM',           value:(IM_PCT*100).toFixed(0)+'%', unit:'—' },
+  { label:'Load factor DC',             value:LF_DC,      unit:'—' },
+  { label:'Load factor LL',             value:LF_LL,      unit:'—' },
+  { label:'φ — flexure',                value:PHI_F.toFixed(2), unit:'—' },
+  { label:'φ — shear',                  value:PHI_V.toFixed(2), unit:'—' },
+  { label:'Slab cover',                 value:CVR_SLAB,   unit:'mm' },
+  { label:'Stirrup / tie diameter',     value:PHI_STIRRUP,unit:'mm' },
+  { label:'Steel density',              value:STEEL_DENSITY, unit:'kg/m³' },
+  { label:'Piers per bent',             value:2,          unit:'—' },
+  { label:'Bar layers per face',        value:'≤ ' + MAX_LAYERS, unit:'—' },
+  { label:'Bar sizes available',         value:BAR_ORDER.join(', '), unit:'mm' },
+];
+const CONSTRAINTS = [
+  { label:'Flexural capacity',   expr:'φMn ≥ Mu', note:'cantilever · slab · MG · XG · pier · frame beam' },
+  { label:'Shear capacity',      expr:'φVn ≥ Vu', note:'all members' },
+  { label:'Ductility',           expr:'ε_t ≥ 0.004', note:'all flexural members' },
+  { label:'Minimum reinforcement',expr:'As ≥ max(0.002·b·h, (1.4/fy)·b·d)' },
+  { label:'β₁ stress-block factor',expr:'0.85 (fc ≤ 28) → 0.65 (fc ≥ 56)', note:'linear between' },
+  { label:'Bar spacing',         expr:'max(1.5Ø, 38) ≤ s ≤ min(1.5·ts, 450)', note:'beams and piers: clear spacing ≥ max(1.5Ø, 38), extra bars go to further layers' },
+  { label:'Pier slenderness',    expr:'k·H/t ≤ 23', note:'effective height ÷ section dimension; thickness grown in 50 mm steps until satisfied' },
+  { label:'Pier steel ratio',    expr:'0.01 ≤ ρ ≤ 0.08' },
+  { label:'Iteration convergence',expr:'|ΔAs|/As < 0.001, ≤ 30 iter' },
+  { label:'Effective cantilever width E',expr:'max(2(Lc − 0.2), 0.5)', note:'m' },
+];
+const DERIVED_RULES = [
+  { label:'Number of spans',        expr:'round(L / 10), min 1' },
+  { label:'Total deck width',       expr:'lanes × lane_w + 2·shoulder + 2×0.5 m' },
+  { label:'Number of main girders', expr:'clamp(round(W / 3.5), 2, 5)' },
+  { label:'Main girder spacing Ls', expr:'W / n_g, rounded up to 100 mm' },
+  { label:'Cantilever length Lc',   expr:'Ls / 2', note:'A-2 rule' },
+  { label:'Span length',            expr:'L / n_spans' },
+  { label:'X-girders per span',     expr:'10, equally spaced along the span' },
+  { label:'Pier bents',             expr:'n_spans − 1', note:'none for a single span' },
+];
+
+/* ---- AASHTO β1 ----------------------------------------------------------- */
+function beta1AASHTO(fc) {
+  if (fc <= 28) return 0.85;
+  if (fc >= 56) return 0.65;
+  return 0.85 - 0.05*(fc - 28)/7;
+}
+
+/* ---- iterative AASHTO flexure design ------------------------------------- */
+function designAASHTO(Mu, b, d, fc, fy, AsMin, tsMm, topDia, phi) {
+  phi = phi ?? PHI_F;
+  if (Mu <= 0) {
+    return { As: AsMin, a:0, c:0, phiMn:0, epsT:0.005,
+             ductility:'tension controlled', converged:true, nIter:0, topReinf:{} };
+  }
+  const beta1 = beta1AASHTO(fc);
+  let AsIter = (Mu*1e6)/(phi*fy*0.9*d);
+  let converged = false, nIter = 1;
+  for (let i = 2; i <= 30; i++) {
+    nIter = i;
+    const a = (AsIter*fy)/(0.85*fc*b);
+    const AsNew = (Mu*1e6)/(phi*fy*(d - a/2));
+    if (Math.abs(AsNew - AsIter)/Math.max(AsIter,1e-9) < 0.001) { AsIter = AsNew; converged = true; break; }
+    AsIter = AsNew;
+  }
+  const As = Math.max(AsIter, AsMin);
+  const a  = (As*fy)/(0.85*fc*b);
+  const c  = a/beta1;
+  const phiMn = phi*As*fy*(d - a/2)/1e6;
+  const epsT = 0.003*(d - c)/Math.max(c,1e-9);
+  const ductility = epsT >= 0.005 ? 'tension controlled'
+                  : epsT >= 0.004 ? 'transition' : 'compression controlled';
+
+  let chosenDia = topDia ?? 32;
+  if (topDia == null) {
+    for (const dia of BAR_ORDER) {
+      const Ab_ = BAR_TABLE[dia];
+      const n_  = Math.max(1, Math.ceil(As/Ab_));
+      const sTry = 1000/n_;
+      const sMin = Math.max(1.5*dia, 38);
+      const sMax = Math.min(1.5*tsMm, 450);
+      if (sMin <= sTry && sTry <= sMax) { chosenDia = dia; break; }
+    }
+  }
+  const Ab = BAR_TABLE[chosenDia];
+  const nBars = Math.max(1, Math.ceil(As/Ab));
+  const s = 1000/nBars;
+  const AsProv = nBars*Ab;
+  return { As, a, c, phiMn, epsT, ductility, converged, nIter,
+           topReinf:{ dia:chosenDia, Ab, n:nBars, s, AsProv } };
+}
+
+/* ---- slab strip: smallest bar whose spacing is allowed, with its own depth -- */
+function designStrip(Mu, ts, fc, fy) {
+  let best = null;
+  for (const dia of BAR_ORDER) {
+    const d = ts - CVR_SLAB - PHI_STIRRUP - dia/2;
+    if (d <= 0) break;
+    const AsMin = Math.max(0.002*1000*ts, Math.max(0.0018, 1.4/fy)*1000*d);
+    const R = designAASHTO(Mu, 1000, d, fc, fy, AsMin, ts, dia);
+    const s = 1000/Math.max(1, Math.ceil(Math.max(R.As, AsMin)/BAR_TABLE[dia]));
+    const ok = R.converged && s >= Math.max(1.5*dia, 38) && s <= Math.min(1.5*ts, 450);
+    best = { R, d, AsMin, ok };
+    if (ok) break;
+  }
+  if (!best) return null;
+  const { R, d } = best;
+  const AsProv = R.topReinf.AsProv ?? R.As;
+  const a = AsProv*fy/(0.85*fc*1000);
+  best.AsProv = AsProv;
+  best.phiMn = PHI_F*AsProv*fy*(d - a/2)/1e6;
+  best.epsT = strainAt(a, d, fc);
+  return best;
+}
+function strainAt(a, d, fc) {
+  const c = a/beta1AASHTO(fc);
+  return 0.003*(d - c)/Math.max(c, 1e-9);
+}
+
+/* ---- arrange n bars in a web of width bw: bars per layer, layers, and how far
+        the steel centroid sits above the outermost layer --------------------- */
+function layBars(n, dia, bw, cov, stir) {
+  const clear = Math.max(1.5*dia, 38), vPitch = dia + Math.max(25, dia);
+  const inner = bw - 2*(cov + stir);
+  const perRow = Math.max(1, Math.floor((inner + clear)/(dia + clear) + 1e-9));
+  let left = n, row = 0, sum = 0;
+  while (left > 0) { const k = Math.min(perRow, left); sum += k*row*vPitch; left -= k; row++; }
+  return { perRow, rows: row, vPitch, shift: sum/n };
+}
+/* flexural design with the real layout: b = compression width, bw = web width */
+function designLayered(Mu, b, bw, h, cov, stir, dia, fc, fy, asMinOf, nMin) {
+  const Ab = BAR_TABLE[dia];
+  let d = Math.floor(h - cov - stir - dia/2), R, n, L;
+  for (let i = 0; i < 25; i++) {
+    if (d <= 0.4*h) break;
+    R = designAASHTO(Mu, b, d, fc, fy, asMinOf(d), h, dia);
+    n = Math.max(nMin || 1, Math.ceil(R.As/Ab));
+    if (n > 400) { d = 0; break; }
+    L = layBars(n, dia, bw, cov, stir);
+    const dNew = Math.floor(h - cov - stir - dia/2 - L.shift);
+    if (dNew >= d) break;
+    d = dNew;
+  }
+  if (d <= 0.4*h || !R) return null;
+  return { R, n, d, Ap: n*Ab, dia, perRow: L.perRow, rows: L.rows, vPitch: L.vPitch };
+}
+
+/* ---- continuous-beam Green's function helpers ---------------------------- */
+function _green(xi, xj, L) {
+  const a = Math.min(xi,xj), b = Math.max(xi,xj);
+  if (L === 0) return 0;
+  return a*(L - b)/(6*L)*(L*L - (L - b)*(L - b) - a*a);
+}
+function _d0Udl(xi, aL, aR, w, L) {
+  if (w === 0 || aR <= aL) return 0;
+  let result = 0;
+  const lo = aL, hi = Math.min(aR, xi);
+  if (hi > lo) {
+    const c = (L - xi)/(6*L)*w;
+    result += c*((2*L*xi - xi*xi)*(hi*hi - lo*lo)/2 - (Math.pow(hi,4) - Math.pow(lo,4))/4);
+  }
+  const lo2 = Math.max(aL, xi), hi2 = aR;
+  if (hi2 > lo2) {
+    const c2 = xi/(6*L)*w;
+    const F = s => L*L*s*s - L*s*s*s - L*xi*xi*s + Math.pow(s,4)/4 + xi*xi*s*s/2;
+    result += c2*(F(hi2) - F(lo2));
+  }
+  return result;
+}
+function solveLinear(A, b) {
+  const n = b.length;
+  const M = A.map((row,i) => [...row, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let mx = i;
+    for (let k = i+1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[mx][i])) mx = k;
+    [M[i], M[mx]] = [M[mx], M[i]];
+    if (Math.abs(M[i][i]) < 1e-12) throw new Error('singular matrix');
+    for (let k = i+1; k < n; k++) {
+      const f = M[k][i]/M[i][i];
+      for (let j = i; j <= n; j++) M[k][j] -= f*M[i][j];
+    }
+  }
+  const x = new Array(n);
+  for (let i = n-1; i >= 0; i--) {
+    let s = M[i][n];
+    for (let j = i+1; j < n; j++) s -= M[i][j]*x[j];
+    x[i] = s/M[i][i];
+  }
+  return x;
+}
+function solveDeckSlabDL(n, Ls, Lc, w, wc, SID) {
+  if (n < 2) n = 2;
+  if (n > 5) n = 5;
+  const Lss = (n - 1)*Ls;
+  const Pend = wc*Lc + SID;
+  let R;
+  if (n === 2) {
+    R = [0.5*w*Ls + Pend, 0.5*w*Ls + Pend];
+  } else {
+    const nRed = n - 2;
+    const xRed = []; for (let i = 1; i <= nRed; i++) xRed.push(i*Ls);
+    const F = xRed.map(xi => xRed.map(xj => _green(xi,xj,Lss)));
+    const d0 = xRed.map(xi => {
+      let v = 0;
+      for (let k = 0; k < n-1; k++) v += _d0Udl(xi, k*Ls, (k+1)*Ls, w, Lss);
+      v += Pend*_green(xi, 0, Lss);
+      v += Pend*_green(xi, Lss, Lss);
+      return v;
+    });
+    const Rred = solveLinear(F, d0);
+    let sumRx = 0; for (let i = 0; i < nRed; i++) sumRx += Rred[i]*xRed[i];
+    let sumR = 0; for (const r of Rred) sumR += r;
+    const Rgn = (w*Lss*Lss/2 + Pend*Lss - sumRx)/Lss;
+    const Rg1 = w*Lss + 2*Pend - Rgn - sumR;
+    R = [Rg1, ...Rred, Rgn];
+  }
+  const Mcant = -(wc*Lc*Lc/2 + SID*Lc);
+  const Mat = k => {
+    const x = k*Ls;
+    let M = R[0]*x - Pend*x - w*x*x/2;
+    for (let j = 1; j < k; j++) M += R[j]*(x - j*Ls);
+    return M;
+  };
+  const Msup = []; for (let k = 0; k < n; k++) Msup.push(Mat(k));
+  const shearLeft = sp => {
+    let v = R[0] - Pend;
+    for (let k = 1; k <= sp; k++) v += R[k] - w*Ls;
+    return v;
+  };
+  const Mpeaks = [];
+  for (let sp = 0; sp < n-1; sp++) {
+    const V0 = shearLeft(sp);
+    const Mleft = Msup[sp];
+    Mpeaks.push((V0 > 0 && w > 0) ? Mleft + V0*V0/(2*w) : Mleft);
+  }
+  return { Mcant, Msup, Mhog: Math.min(...Msup), Msag: Math.max(...Mpeaks) };
+}
+
+function _infeasible(reason) {
+  return { cost:1e9, carbon:1e9, viol:1e9, feasible:false,
+           info:{ infeasible:true, reason, V_total_m3:0, M_steel_total_kg:0, checks:{} } };
+}
+const ratio = (dem, cap) => (dem <= 0 ? 0 : dem/Math.max(cap, 1e-9));
+
+/* ==========================================================================
+   designBridge — full AASHTO LRFD evaluation of one genome
+   ========================================================================== */
+function designBridge(genome, IN) {
+  const fc       = CHOICES[0].values[genome[0]];
+  const fy       = CHOICES[1].values[genome[1]];
+  const h_mg     = CHOICES[2].values[genome[2]];
+  const b_mg     = CHOICES[3].values[genome[3]];
+  const ts_mm    = CHOICES[4].values[genome[4]];
+  const h_xg_fac = CHOICES[5].values[genome[5]];
+  const b_xg     = CHOICES[6].values[genome[6]];
+  const pier_b0  = CHOICES[7].values[genome[7]];
+  const beam_h   = CHOICES[8].values[genome[8]];
+  const dias     = CHOICES[9].values[genome[9]];
+
+  const bridge_length_mm = IN.bridge_length_mm;
+  const num_spans        = IN.num_spans;
+  const main_girder_spacing_mm = IN.main_girder_spacing_mm;
+  const num_main_girders = IN.num_main_girders;
+  const cantilever_length_mm = IN.cantilever_length_mm;
+  const cover    = IN.cover_mm;
+  const T_ASP_MM = IN.t_asp_mm;
+  const SID      = IN.sid;
+  const num_secondary_beams = IN.num_secondary_beams;
+  const secondary_beam_spacing_mm = IN.secondary_beam_spacing_mm;
+  const pier_height_m = IN.pier_height_m;
+  const n_piers_per_bent = IN.n_piers_per_bent;
+
+  const sp_mm = bridge_length_mm/num_spans;
+  const Ls    = main_girder_spacing_mm;
+  const Lc    = main_girder_spacing_mm/2;          // A-2 rule
+  const L_m   = bridge_length_mm/1000;
+  const sp_m  = sp_mm/1000;
+  const Ls_m  = Ls/1000;
+  const Lc_m  = Lc/1000;
+  const ta_m  = T_ASP_MM/1000;
+  const ts_m  = ts_mm/1000;
+  const Sb_m  = secondary_beam_spacing_mm/1000;
+  const n_g   = num_main_girders;
+  const n_int = n_g - 1;
+
+  const h_xg = Math.ceil((h_xg_fac*h_mg)/50)*50;
+
+  let viol = 0;
+  const checks = {};
+
+  /* ---------- 6. CANTILEVER ---------- */
+  const w_cant_sw = ts_m*GAMMA_C;
+  const w_asph_sw = ta_m*GAMMA_ASP;
+  const ws_c2 = w_cant_sw + w_asph_sw;
+  const P_wh = Math.max(AASHTO_MID*(1 + IM_PCT), 200);
+  const E_cant = Math.max(2*(Lc_m - 0.2), 0.5);
+  const Mu_cant = LF_DC*(ws_c2*Lc_m*Lc_m/2)
+                + LF_LL*(P_wh*Lc_m/E_cant + PED_LL*Lc_m*Lc_m/2);
+
+  const cantS = designStrip(Mu_cant, ts_mm, fc, fy);
+  if (!cantS) return _infeasible('cantilever d<=0');
+  const cantR = cantS.R;
+  const phi_Mn_cant_p = cantS.phiMn;
+  const eps_t_cant = cantS.epsT;
+
+  if (!cantR.converged) viol += 100;
+  if (!cantS.ok) viol += 100;
+  if (phi_Mn_cant_p < Mu_cant) viol += (Mu_cant - phi_Mn_cant_p)*10;
+  if (eps_t_cant < EPS_MIN) viol += (EPS_MIN - eps_t_cant)*1e4;
+  checks.cant_flex = phi_Mn_cant_p >= Mu_cant;
+  checks.cant_duct = eps_t_cant >= EPS_MIN;
+  checks.cant_spacing = cantS.ok;
+
+  /* ---------- 7. DECK SLAB ---------- */
+  const w_DC = ts_m*GAMMA_C + ta_m*GAMMA_ASP;
+  const dl = solveDeckSlabDL(num_main_girders, Ls_m, Lc_m, w_DC, ws_c2, SID);
+  const M_DL_neg = dl.Mhog;
+  const M_DL_pos = dl.Msag;
+
+  const S1 = 0.35 + ta_m + ts_m;
+  const S2 = 0.60 + ta_m + ts_m;
+  const Be = Math.min(S1 + 1.8, S1 + 0.15*Ls_m);
+  const w_LL_dk = 200/Math.max(S2*Be, 1e-6);
+  const RA = w_LL_dk*S2/2;                                   // reaction, kN per m width
+  const M_LL_mid = RA*(Ls_m/2) - (w_LL_dk*S2*S2)/8;          // wheel patch at midspan
+  const M_LL_edge = (w_LL_dk*S2*S2)/2;                       // wheel patch on an overhang
+  const M_LL_slab = Math.max(Math.abs(M_LL_mid), Math.abs(M_LL_edge));
+
+  const Mu_bot = LF_DC*Math.abs(M_DL_pos) + LF_LL*M_LL_slab;
+  const Mu_top = LF_DC*Math.abs(M_DL_neg) + LF_LL*M_LL_slab*0.8;
+
+  const pct = Math.min(67, 3840/Math.sqrt(Math.max(Ls,1)));
+  const botS = designStrip(Mu_bot, ts_mm, fc, fy);
+  const topS = designStrip(Mu_top, ts_mm, fc, fy);
+  if (!botS || !topS) return _infeasible('slab d<=0');
+  const slabBotR = botS.R, slabTopR = topS.R;
+  const As_mn_slab = Math.max(botS.AsMin, topS.AsMin);
+  const phi_Mn_bot_slab = botS.phiMn;
+  const phi_Mn_top_slab = topS.phiMn;
+  const eps_t_slab = Math.min(botS.epsT, topS.epsT);
+
+  if (phi_Mn_bot_slab < Mu_bot) viol += (Mu_bot - phi_Mn_bot_slab)*10;
+  if (phi_Mn_top_slab < Mu_top) viol += (Mu_top - phi_Mn_top_slab)*10;
+  if (!slabBotR.converged) viol += 100;
+  if (!slabTopR.converged) viol += 100;
+  if (!botS.ok) viol += 100;
+  if (!topS.ok) viol += 100;
+  if (eps_t_slab < EPS_MIN) viol += (EPS_MIN - eps_t_slab)*1e4;
+  checks.slab_bot_flex = phi_Mn_bot_slab >= Mu_bot;
+  checks.slab_top_flex = phi_Mn_top_slab >= Mu_top;
+  checks.slab_spacing = botS.ok && topS.ok;
+  checks.slab_duct = eps_t_slab >= EPS_MIN;
+
+  const As_bot_slab = slabBotR.As;
+  const As_top_slab = slabTopR.As;
+  const As_bot_y = Math.max(As_bot_slab*pct/100, As_mn_slab);
+  const As_top_y = Math.max(As_top_slab*pct/100, As_mn_slab);
+
+  /* ---------- 8. MAIN GIRDER ---------- */
+  const h_mg_eff = h_mg;
+  const bw_g = b_mg;
+  const B_eff = Math.min(sp_mm/4, 12*ts_mm + Math.max(bw_g,0), Math.floor(Ls));
+
+  const positions = [];
+  for (let i = 0; i < n_g; i++) positions.push((i - (n_g-1)/2)*Ls_m);
+  let Sa2 = 0;
+  for (const p of positions) if (p > 0) Sa2 += p*p;
+  Sa2 *= 2;
+  const IL = (gp, lp) => Sa2 === 0 ? 1/n_g : 1/n_g + (gp*lp)/Sa2;
+
+  const R1 = (2*SID + ws_c2*2*Lc_m + w_DC*Ls_m*n_int)/n_g;
+  const ow_xg = GAMMA_C*(b_xg/1000)*(h_xg - ts_mm)/1000;
+  const P1 = ow_xg*Ls_m*n_int/n_g;
+
+  const lane_ld = 2.5, truck_ld = 9.0;
+  const cant_R = positions[positions.length-1] + Lc_m;
+  const cant_L = positions[0] - Lc_m;
+
+  const R2_all = [], P2_all = [];
+  for (const gp of positions) {
+    let r2 = 0;
+    for (const lp of positions) r2 += (lane_ld + truck_ld)*Ls_m*Math.max(0, IL(gp,lp));
+    for (const tip of [cant_R, cant_L]) {
+      const io = IL(gp, tip);
+      if (io > 0) r2 += PED_LL*Lc_m*io;
+    }
+    R2_all.push(r2);
+    const ords = positions.map(lp => IL(gp,lp)).sort((a,b) => b-a);
+    let p2 = 0;
+    for (let k = 0; k < 2 && k < ords.length; k++) p2 += 150*Math.max(0, ords[k]);
+    for (let k = 2; k < 4 && k < ords.length; k++) p2 += 100*Math.max(0, ords[k]);
+    P2_all.push(p2*(1 + IM_PCT));
+  }
+  let gi_max = 0, gi_max_v = -Infinity;
+  for (let i = 0; i < n_g; i++) {
+    const v = R2_all[i] + P2_all[i]/Math.max(sp_m,1);
+    if (v > gi_max_v) { gi_max_v = v; gi_max = i; }
+  }
+  const R2 = R2_all[gi_max], P2 = P2_all[gi_max];
+
+  const ow_g = GAMMA_C*(bw_g/1000)*(h_mg_eff - ts_mm)/1000;
+  const wd = R1 + ow_g;
+  const w_xg_eq = num_secondary_beams > 0 ? P1*num_secondary_beams/sp_m : 0;
+  const M_DL_g = (wd + w_xg_eq)*sp_m*sp_m/8;
+  const axle_gap = 1.2;
+  let M_LL_g = R2*sp_m*sp_m/8 + P2*(sp_m/2 - axle_gap/4);
+  if (M_LL_g < 0) M_LL_g = R2*sp_m*sp_m/8;
+  const Mu_g = LF_DC*M_DL_g + LF_LL*M_LL_g;
+
+  const rho_min_g = Math.max(0.25*Math.sqrt(fc)/fy, 1.4/fy);
+  const sd_g = 16, n_legs_g = 4;
+
+  /* least steel among the bar sizes that fit in the web within MAX_LAYERS */
+  let gL = null;
+  for (const dia of BAR_ORDER) {
+    if (dia < 16) continue;
+    const t = designLayered(Mu_g, B_eff, bw_g, h_mg_eff, cover, sd_g, dia, fc, fy, d => rho_min_g*bw_g*d, 2);
+    if (!t) continue;
+    const better = !gL
+      || (t.rows <= MAX_LAYERS) > (gL.rows <= MAX_LAYERS)
+      || ((t.rows <= MAX_LAYERS) === (gL.rows <= MAX_LAYERS)
+          && (t.rows <= MAX_LAYERS ? t.Ap < gL.Ap : t.rows < gL.rows));
+    if (better) gL = t;
+  }
+  if (!gL) return _infeasible('main girder bars do not fit');
+  const gR = gL.R, d_g = gL.d, bar_dia_g = gL.dia, n_g_bars = gL.n, Ap_g = gL.Ap;
+
+  const ab = Ap_g*fy/(0.85*fc*B_eff);
+  let pMn_g, a_g = ab;
+  if (ab <= ts_mm) {
+    pMn_g = PHI_F*Ap_g*fy*(d_g - ab/2)/1e6;
+  } else {
+    const Cf = 0.85*fc*(B_eff - bw_g)*ts_mm;
+    const Cw = Ap_g*fy - Cf;
+    const aw = Cw/(0.85*fc*bw_g);
+    a_g = aw;
+    pMn_g = PHI_F*(Cf*(d_g - ts_mm/2) + Cw*(d_g - aw/2))/1e6;
+  }
+  if (pMn_g < Mu_g) viol += (Mu_g - pMn_g)*10;
+  const eps_t_g = strainAt(a_g, d_g, fc);
+  if (eps_t_g < EPS_MIN) viol += (EPS_MIN - eps_t_g)*1e4;
+  if (!gR.converged) viol += 100;
+  if (gL.rows > MAX_LAYERS) viol += (gL.rows - MAX_LAYERS)*200;
+  checks.main_girder_duct = eps_t_g >= EPS_MIN;
+  checks.main_girder_layers = gL.rows <= MAX_LAYERS;
+  checks.main_girder_flex = pMn_g >= Mu_g;
+
+  const R_DL = (wd + w_xg_eq)*sp_m/2;
+  const R_LL = R2*sp_m/2 + P2;
+  const Vu_g = LF_DC*R_DL + LF_LL*R_LL;
+  const Vc_g = 0.17*Math.sqrt(fc)*bw_g*d_g/1000;
+  const Av_g = n_legs_g*Math.PI*sd_g*sd_g/4;
+  let ss_g;
+  if (Vu_g <= PHI_V*Vc_g) {
+    ss_g = Math.floor(Math.min(d_g/2, 600));
+  } else {
+    const Vs_req = Vu_g/PHI_V - Vc_g;
+    const ss_calc = Av_g*fy*d_g/Math.max(Vs_req*1000, 1e-9);
+    ss_g = Math.max(75, Math.min(Math.floor(ss_calc/25)*25, Math.floor(d_g/2), 600));
+  }
+  const Vs_prov = Av_g*fy*d_g/(ss_g*1000);
+  const Vn_prov = Vc_g + Vs_prov;
+  if (PHI_V*Vn_prov < Vu_g) viol += (Vu_g - PHI_V*Vn_prov)*10;
+  checks.main_girder_shear = PHI_V*Vn_prov >= Vu_g;
+
+  /* ---------- 9. CROSS GIRDER ---------- */
+  const Lx = Ls_m;
+  const wD_xg = ow_xg + w_DC*Sb_m;
+  const wL_xg = (lane_ld + truck_ld)*Sb_m;
+  const Pt_xg = 150*(1 + IM_PCT);
+  const MD_xg = wD_xg*Lx*Lx/8;
+  const ML_xg = wL_xg*Lx*Lx/8 + Pt_xg*Lx/4;
+  const Mu_xg = LF_DC*MD_xg + LF_LL*ML_xg;
+
+  const rho_min_xg = Math.max(0.25*Math.sqrt(fc)/fy, 1.4/fy);
+  const sd_xg = 10, n_legs_xg = 2;
+  const xL = designLayered(Mu_xg, b_xg, b_xg, h_xg, CVR_SLAB, sd_xg, dias, fc, fy, d => rho_min_xg*b_xg*d, 2);
+  if (!xL) return _infeasible('X-girder bars do not fit');
+  const xgR = xL.R, d_xg = xL.d, n_xg_bars = xL.n, Ap_xg = xL.Ap;
+  const ab_xg = Ap_xg*fy/(0.85*fc*b_xg);
+  const pMn_xg = PHI_F*Ap_xg*fy*(d_xg - ab_xg/2)/1e6;
+  if (pMn_xg < Mu_xg) viol += (Mu_xg - pMn_xg)*10;
+  const eps_t_xg = strainAt(ab_xg, d_xg, fc);
+  if (eps_t_xg < EPS_MIN) viol += (EPS_MIN - eps_t_xg)*1e4;
+  if (!xgR.converged) viol += 100;
+  if (xL.rows > MAX_LAYERS) viol += (xL.rows - MAX_LAYERS)*200;
+  checks.xg_duct = eps_t_xg >= EPS_MIN;
+  checks.xg_layers = xL.rows <= MAX_LAYERS;
+  checks.xg_flex = pMn_xg >= Mu_xg;
+
+  const VD_xg = wD_xg*Lx/2;
+  const VL_xg = wL_xg*Lx/2 + Pt_xg;
+  const Vu_xg = LF_DC*VD_xg + LF_LL*VL_xg;
+  const Vc_xg = 0.17*Math.sqrt(fc)*b_xg*d_xg/1000;
+  const Av_xg = n_legs_xg*Math.PI*sd_xg*sd_xg/4;
+  let ss_xg;
+  if (Vu_xg <= PHI_V*Vc_xg) {
+    ss_xg = Math.floor(Math.min(d_xg/2, 600));
+  } else {
+    const Vs_req_xg = Vu_xg/PHI_V - Vc_xg;
+    const ss_calc_xg = Av_xg*fy*d_xg/Math.max(Vs_req_xg*1000, 1e-9);
+    ss_xg = Math.max(75, Math.min(Math.floor(ss_calc_xg/25)*25, Math.floor(d_xg/2), 600));
+  }
+  const Vs_prov_xg = Av_xg*fy*d_xg/(ss_xg*1000);
+  if (PHI_V*(Vc_xg + Vs_prov_xg) < Vu_xg) viol += (Vu_xg - PHI_V*(Vc_xg + Vs_prov_xg))*10;
+  checks.xg_shear = PHI_V*(Vc_xg + Vs_prov_xg) >= Vu_xg;
+
+  /* ---------- 10. PIER ---------- */
+  const n_bents = Math.max(0, num_spans - 1);
+  const violDeck = viol;
+  const deck_width_m = (cantilever_length_mm*2 + main_girder_spacing_mm*(n_g - 1))/1000;
+  const deck_width_ft = deck_width_m*3.2808;
+  const n_lanes_br = Math.max(1, Math.floor(deck_width_ft/12));
+  const m_br_table = { 1:1.20, 2:1.00, 3:0.85 };
+  const m_br = m_br_table[n_lanes_br] ?? 0.65;
+
+  const R_DL_g = (wd + w_xg_eq)*sp_m/2;
+  const R_LL_g = R2*sp_m/2 + P2;
+  const N_DL_bent = n_g*R_DL_g;
+  const N_LL_bent = n_g*R_LL_g;
+  const Pu_col = (LF_DC*N_DL_bent + LF_LL*N_LL_bent)/n_piers_per_bent;
+
+  const BR_1 = 0.25*2*AASHTO_MID;
+  const BR_2 = 0.05*(2*AASHTO_MID + 9.3*sp_m);
+  const BR_design = Math.max(BR_1, BR_2)*m_br;
+  const M_BR = BR_design*pier_height_m;
+
+  const rho_g_seed = 0.01;
+  const coeff = 0.35*fc + 0.67*rho_g_seed*fy;
+  if (coeff <= 0) return _infeasible('pier coeff');
+  const t_pier_calc = (Pu_col*1e3)/(pier_b0*coeff);
+  let t_pier = Math.ceil(Math.max(t_pier_calc, 400)/50)*50;
+
+  const L_col = pier_height_m*1000;
+  const k_b = 1.5, k_t = 2.2;
+  const lam_b = k_b*L_col/pier_b0;
+  let lam_t = k_t*L_col/t_pier;
+  while (lam_t > 23 && t_pier < 3000) { t_pier += 50; lam_t = k_t*L_col/t_pier; }
+  if (lam_t > 23 || lam_b > 23) viol += (Math.max(lam_t, lam_b) - 23)*100;
+  checks.pier_slender = !(lam_t > 23 || lam_b > 23);
+
+  const Sb_pier = (lam_b*lam_b*(pier_b0/1000))/2000;
+  const Madd_pier = Pu_col*Sb_pier;
+  const Mu_pier = M_BR + Madd_pier;
+  const e_pier = (Mu_pier*1e6)/Math.max(Pu_col*1e3, 1e-9);
+  const c_steel_pier = cover + PHI_STIRRUP + dias/2;
+  const es_pier = e_pier + t_pier/2 - c_steel_pier;
+  const Ms_pier = Pu_col*(es_pier/1000);
+
+  const Ac_p = pier_b0*t_pier;
+  const As_min_pier = 0.01*Ac_p;
+
+  const pL = designLayered(Ms_pier, pier_b0, pier_b0, t_pier, cover, PHI_STIRRUP, dias, fc, fy, () => As_min_pier/2, 2);
+  if (!pL && n_bents > 0) return _infeasible('pier bars do not fit');
+  const Ab_pier = BAR_TABLE[dias];
+  const n_face = pL ? pL.n : 2;
+  const d_pier = pL ? pL.d : 1;
+  const n_bars_pier = 2*n_face;
+  const Ap_pier = n_bars_pier*Ab_pier;
+  const Ap_face = n_face*Ab_pier;
+  const rho_prov_pier = Ap_pier/Ac_p;
+  if (rho_prov_pier > 0.08) viol += (rho_prov_pier - 0.08)*1e5;
+  if (rho_prov_pier < 0.01) viol += (0.01 - rho_prov_pier)*1e5;
+  const ab_pier = Ap_face*fy/(0.85*fc*pier_b0);
+  const pMn_pier = PHI_F*Ap_face*fy*(d_pier - ab_pier/2)/1e6;
+  if (pMn_pier < Ms_pier) viol += (Ms_pier - pMn_pier)*10;
+  checks.pier_flex = pMn_pier >= Ms_pier;
+  if (pL && pL.rows > MAX_LAYERS) viol += (pL.rows - MAX_LAYERS)*200;
+  checks.pier_layers = !!pL && pL.rows <= MAX_LAYERS;
+
+  const tie_dia = 10;
+  let Smax_tie = Math.min(200, 15*dias);
+  Smax_tie = Math.floor(Smax_tie/25)*25;
+
+  /* ---------- 11. FRAME BEAM ---------- */
+  const L_frame = deck_width_m;
+  const beam_b = pier_b0;
+  const beam_h_mm = beam_h;
+  const cover_beam = 40, phi_st_beam = 10;
+  const Pu_total_frame = LF_DC*N_DL_bent + LF_LL*N_LL_bent;
+  const w_frame = Pu_total_frame/Math.max(L_frame, 1);
+  const M_neg_f = w_frame*L_frame*L_frame/12;
+  const M_pos_f = w_frame*L_frame*L_frame/24;
+  const Vu_frame = w_frame*L_frame/2;
+
+  const rho_min_b = Math.max(0.25*Math.sqrt(fc)/fy, 1.4/fy);
+  const minBeam = d => rho_min_b*beam_b*d;
+  const tL = designLayered(M_neg_f, beam_b, beam_b, beam_h_mm, cover_beam, phi_st_beam, dias, fc, fy, minBeam, 2);
+  const bL = designLayered(M_pos_f, beam_b, beam_b, beam_h_mm, cover_beam, phi_st_beam, dias, fc, fy, minBeam, 2);
+  if ((!tL || !bL) && n_bents > 0) return _infeasible('frame beam bars do not fit');
+  const Ab_beam = BAR_TABLE[dias];
+  const n_top_b = tL ? tL.n : 2, n_bot_b = bL ? bL.n : 2;
+  const d_top_b = tL ? tL.d : 1, d_bot_b = bL ? bL.d : 1;
+  const d_beam = Math.min(d_top_b, d_bot_b);
+  const Ap_top_b = n_top_b*Ab_beam;
+  const Ap_bot_b = n_bot_b*Ab_beam;
+  const a_top_b = Ap_top_b*fy/(0.85*fc*beam_b);
+  const a_bot_b = Ap_bot_b*fy/(0.85*fc*beam_b);
+  const pMn_top_b = PHI_F*Ap_top_b*fy*(d_top_b - a_top_b/2)/1e6;
+  const pMn_bot_b = PHI_F*Ap_bot_b*fy*(d_bot_b - a_bot_b/2)/1e6;
+  if (pMn_top_b < M_neg_f) viol += (M_neg_f - pMn_top_b)*10;
+  if (pMn_bot_b < M_pos_f) viol += (M_pos_f - pMn_bot_b)*10;
+  checks.frame_top_flex = pMn_top_b >= M_neg_f;
+  checks.frame_bot_flex = pMn_bot_b >= M_pos_f;
+  const eps_t_b = Math.min(strainAt(a_top_b, d_top_b, fc), strainAt(a_bot_b, d_bot_b, fc));
+  if (eps_t_b < EPS_MIN) viol += (EPS_MIN - eps_t_b)*1e4;
+  checks.frame_duct = eps_t_b >= EPS_MIN;
+  const rows_b = Math.max(tL ? tL.rows : 1, bL ? bL.rows : 1);
+  if (rows_b > MAX_LAYERS) viol += (rows_b - MAX_LAYERS)*200;
+  checks.frame_layers = rows_b <= MAX_LAYERS;
+
+  const Vc_beam = 0.17*Math.sqrt(fc)*beam_b*d_beam/1000;
+  const Av_beam = 2*Math.PI*phi_st_beam*phi_st_beam/4;
+  let s_beam;
+  if (Vu_frame <= PHI_V*Vc_beam) {
+    s_beam = Math.floor(Math.min(d_beam/2, 600));
+  } else {
+    const Vs_req_b = Vu_frame/PHI_V - Vc_beam;
+    const s_calc_b = Av_beam*fy*d_beam/Math.max(Vs_req_b*1000, 1e-9);
+    s_beam = Math.max(100, Math.min(Math.floor(s_calc_b/25)*25, Math.floor(d_beam/2), 600));
+  }
+  const Vs_prov_b = Av_beam*fy*d_beam/(s_beam*1000);
+  if (PHI_V*(Vc_beam + Vs_prov_b) < Vu_frame) viol += (Vu_frame - PHI_V*(Vc_beam + Vs_prov_b))*10;
+  checks.frame_shear = PHI_V*(Vc_beam + Vs_prov_b) >= Vu_frame;
+
+  /* a single span has no intermediate support, so nothing there can govern */
+  if (n_bents === 0) {
+    viol = violDeck;
+    for (const k of Object.keys(checks)) if (/^(pier|frame)_/.test(k)) delete checks[k];
+  }
+
+  /* ---------- 12. CONCRETE VOLUMES (m³) ---------- */
+  const V_cant  = 2*Lc_m*ts_m*L_m;
+  const V_slab  = (n_int*Ls_m)*ts_m*L_m;
+  const V_main  = n_g*(bw_g/1000)*((h_mg_eff - ts_mm)/1000)*L_m;
+  const V_xg    = num_spans*num_secondary_beams*(b_xg/1000)*((h_xg - ts_mm)/1000)*(n_int*Ls_m);
+  const V_pier  = n_bents*n_piers_per_bent*(pier_b0*t_pier/1e6)*pier_height_m;
+  const V_cap   = n_bents*(1000*1500/1e6)*deck_width_m;
+  const V_frame = n_bents*(beam_b*beam_h_mm/1e6)*L_frame;
+  const V_total = V_cant + V_slab + V_main + V_xg + V_pier + V_cap + V_frame;
+
+  /* ---------- 13. STEEL MASSES (kg) ---------- */
+  const M_slab_bot_x = As_bot_slab*deck_width_m*L_m*STEEL_DENSITY/1e6;
+  const M_slab_top_x = As_top_slab*deck_width_m*L_m*STEEL_DENSITY/1e6;
+  const M_slab_bot_y = As_bot_y*L_m*deck_width_m*STEEL_DENSITY/1e6;
+  const M_slab_top_y = As_top_y*L_m*deck_width_m*STEEL_DENSITY/1e6;
+  const M_cant_top   = cantR.As*Lc_m*L_m*2*STEEL_DENSITY/1e6;
+
+  const M_main_long = Ap_g*sp_m*n_g*num_spans*STEEL_DENSITY/1e6;
+  /* 4 legs = two overlapping closed hoops, each two-thirds of the web wide */
+  const perim_g = n_legs_g*(h_mg_eff - 2*cover) + n_legs_g*(2/3)*(bw_g - 2*cover);
+  const Ab_st_g = Math.PI*sd_g*sd_g/4;
+  const n_st_per_m_g = 1000/Math.max(ss_g,1);
+  const M_main_stir = perim_g*Ab_st_g*n_st_per_m_g*(sp_m*n_g*num_spans)*STEEL_DENSITY/1e9;
+
+  const L_xg_total = num_spans*num_secondary_beams*(n_int*Ls_m);
+  const M_xg_long = Ap_xg*L_xg_total*STEEL_DENSITY/1e6;
+  const perim_xg = 2*(b_xg - 2*cover) + 2*(h_xg - 2*cover);
+  const Ab_st_xg = Math.PI*sd_xg*sd_xg/4;
+  const n_st_per_m_xg = 1000/Math.max(ss_xg,1);
+  const M_xg_stir = perim_xg*Ab_st_xg*n_st_per_m_xg*L_xg_total*STEEL_DENSITY/1e9;
+
+  const n_cols_total = n_bents*n_piers_per_bent;
+  const M_pier_long = Ap_pier*pier_height_m*n_cols_total*STEEL_DENSITY/1e6;
+  const perim_pier = 2*(pier_b0 - 2*cover) + 2*(t_pier - 2*cover);
+  const Ab_tie = Math.PI*tie_dia*tie_dia/4;
+  const n_ties_per_m = 1000/Math.max(Smax_tie,1);
+  const M_pier_ties = perim_pier*Ab_tie*n_ties_per_m*pier_height_m*n_cols_total*STEEL_DENSITY/1e9;
+
+  const Ag_cap = 1000*1500;
+  const As_cap_assumed = 0.006*Ag_cap;
+  const M_cap_long = As_cap_assumed*deck_width_m*n_bents*STEEL_DENSITY/1e6;
+
+  const M_frame_long = (Ap_top_b + Ap_bot_b)*L_frame*n_bents*STEEL_DENSITY/1e6;
+  const perim_fb = 2*(beam_b - 2*cover_beam) + 2*(beam_h_mm - 2*cover_beam);
+  const Ab_st_fb = Math.PI*phi_st_beam*phi_st_beam/4;
+  const n_st_per_m_fb = 1000/Math.max(s_beam,1);
+  const M_frame_stir = perim_fb*Ab_st_fb*n_st_per_m_fb*L_frame*n_bents*STEEL_DENSITY/1e9;
+
+  const M_steel_total = M_slab_bot_x + M_slab_top_x + M_slab_bot_y + M_slab_top_y +
+                        M_cant_top + M_main_long + M_main_stir +
+                        M_xg_long + M_xg_stir +
+                        M_pier_long + M_pier_ties + M_cap_long +
+                        M_frame_long + M_frame_stir;
+
+  /* ---------- 14. OBJECTIVES ---------- */
+  const [c_conc, co2_conc]   = CONCRETE_DATA[fc];
+  const [c_steel, co2_steel] = STEEL_DATA[fy];
+  const cost   = V_total*c_conc + M_steel_total*c_steel;
+  const carbon = V_total*co2_conc + M_steel_total*co2_steel;
+
+  const allChecks = Object.values(checks).every(v => v);
+  return {
+    cost, carbon, viol,
+    feasible: viol < 1e-3 && allChecks,
+    info: {
+      fc, fy, h_mg, b_mg, ts_mm, h_xg, b_xg, n_bents,
+      pier_b: pier_b0, pier_t: t_pier, beam_h: beam_h_mm, dias,
+      V_total_m3: V_total, M_steel_total_kg: M_steel_total, checks,
+      steel_rate_kg_m3: M_steel_total/Math.max(V_total,1e-9),
+      deck_area_m2: deck_width_m*L_m,
+
+      dias_detail: {
+        cant_flex:  cantR.topReinf.dia ?? dias,
+        slab_bot_x: slabBotR.topReinf.dia ?? dias,
+        slab_top_x: slabTopR.topReinf.dia ?? dias,
+        slab_bot_y: slabBotR.topReinf.dia ?? dias,
+        slab_top_y: slabTopR.topReinf.dia ?? dias,
+        mg_flex: bar_dia_g, mg_shear: sd_g,
+        xg_flex: dias, xg_shear: sd_xg,
+        pier_long: dias, pier_tie: tie_dia,
+        frame_flex_top: dias,
+        frame_flex_bot: dias,
+        frame_shear: phi_st_beam,
+      },
+
+      /* demand ÷ capacity for every code check the penalty function enforces */
+      dcr: [
+        ['Cantilever flexure',  ratio(Mu_cant, phi_Mn_cant_p)],
+        ['Cantilever ductility',ratio(0.004, eps_t_cant)],
+        ['Slab sag flexure',    ratio(Mu_bot, phi_Mn_bot_slab)],
+        ['Slab hog flexure',    ratio(Mu_top, phi_Mn_top_slab)],
+        ['Slab ductility',      ratio(0.004, eps_t_slab)],
+        ['Main girder flexure', ratio(Mu_g, pMn_g)],
+        ['Main girder shear',   ratio(Vu_g, PHI_V*Vn_prov)],
+        ['Main girder ductility',ratio(0.004, eps_t_g)],
+        ['X-girder flexure',    ratio(Mu_xg, pMn_xg)],
+        ['X-girder shear',      ratio(Vu_xg, PHI_V*(Vc_xg + Vs_prov_xg))],
+        ['X-girder ductility',  ratio(0.004, eps_t_xg)],
+        ...(n_bents === 0 ? [] : [
+        ['Pier flexure',        ratio(Ms_pier, pMn_pier)],
+        ['Pier slenderness',    ratio(Math.max(lam_t, lam_b), 23)],
+        ['Frame beam hogging',  ratio(M_neg_f, pMn_top_b)],
+        ['Frame beam sagging',  ratio(M_pos_f, pMn_bot_b)],
+        ['Frame beam ductility',ratio(0.004, eps_t_b)],
+        ['Frame beam shear',    ratio(Vu_frame, PHI_V*(Vc_beam + Vs_prov_b))],
+        ]),
+      ],
+
+      qty: {
+        concrete: [
+          ['Deck slab', V_slab], ['Cantilevers', V_cant], ['Main girders', V_main],
+          ['X-girders', V_xg], ['Piers', V_pier], ['Pier caps', V_cap], ['Frame beams', V_frame],
+        ],
+        steel: [
+          ['Slab main (X)', M_slab_bot_x + M_slab_top_x],
+          ['Slab distr. (Y)', M_slab_bot_y + M_slab_top_y],
+          ['Cantilever', M_cant_top],
+          ['MG longitudinal', M_main_long], ['MG stirrups', M_main_stir],
+          ['XG longitudinal', M_xg_long], ['XG stirrups', M_xg_stir],
+          ['Pier longitudinal', M_pier_long], ['Pier ties', M_pier_ties],
+          ['Pier caps', M_cap_long],
+          ['Frame longitudinal', M_frame_long], ['Frame stirrups', M_frame_stir],
+        ],
+      },
+
+      /* everything the drafting sheet needs, in millimetres */
+      geom: {
+        n_g, Ls, Lc, W: deck_width_m*1000, ts: ts_mm, ta: T_ASP_MM,
+        h_mg: h_mg_eff, b_mg: bw_g, h_xg, b_xg,
+        pier_b: pier_b0, pier_t: t_pier, pier_h: pier_height_m*1000,
+        beam_b, beam_h: beam_h_mm, n_piers_per_bent, n_bents,
+        num_spans, sp: sp_mm, L: bridge_length_mm, cover,
+        barrier_w: 500, barrier_h: 900, deck_width_m,
+      },
+      rebar: {
+        slab_top: { dia: slabTopR.topReinf.dia ?? dias, s: slabTopR.topReinf.s ?? 200 },
+        slab_bot: { dia: slabBotR.topReinf.dia ?? dias, s: slabBotR.topReinf.s ?? 200 },
+        cant:     { dia: cantR.topReinf.dia ?? dias,    s: cantR.topReinf.s ?? 200 },
+        mg:       { dia: bar_dia_g, n: n_g_bars, perRow: gL.perRow, rows: gL.rows, vPitch: gL.vPitch },
+        mg_stir:  { dia: sd_g, s: ss_g, legs: n_legs_g },
+        xg:       { dia: dias, n: n_xg_bars },
+        xg_stir:  { dia: sd_xg, s: ss_xg },
+        pier:     { dia: dias, n_face, tie_dia, tie_s: Smax_tie },
+        beam:     { dia: dias, n_top: n_top_b, n_bot: n_bot_b, stir_dia: phi_st_beam, stir_s: s_beam },
+      },
+      demands: {
+        Mu_cant, Mu_bot, Mu_top, Mu_g, Vu_g, Mu_xg, Vu_xg, Ms_pier, Pu_col,
+        M_neg_f, M_pos_f, Vu_frame,
+      },
+    },
+  };
+}
+
+/* ==========================================================================
+   NSGA-II
+   ========================================================================== */
+const randInt = n => Math.floor(RND()*n);
+const randomGenome = () => CHOICE_BOUNDS.map(b => randInt(b));
+
+function dominates(a, b) {
+  if (a.viol < b.viol - 1e-9) return true;
+  if (a.viol > b.viol + 1e-9) return false;
+  const a_le = a.cost <= b.cost && a.carbon <= b.carbon;
+  const a_lt = a.cost <  b.cost || a.carbon <  b.carbon;
+  return a_le && a_lt;
+}
+function fastNonDominatedSort(pop) {
+  const fronts = [[]];
+  const S = pop.map(() => []);
+  const nDom = new Array(pop.length).fill(0);
+  for (let p = 0; p < pop.length; p++) {
+    for (let q = 0; q < pop.length; q++) {
+      if (p === q) continue;
+      if (dominates(pop[p], pop[q])) S[p].push(q);
+      else if (dominates(pop[q], pop[p])) nDom[p]++;
+    }
+    if (nDom[p] === 0) { pop[p].rank = 0; fronts[0].push(p); }
+  }
+  let i = 0;
+  while (fronts[i].length > 0) {
+    const next = [];
+    for (const p of fronts[i]) for (const q of S[p]) {
+      nDom[q]--;
+      if (nDom[q] === 0) { pop[q].rank = i+1; next.push(q); }
+    }
+    i++; fronts.push(next);
+  }
+  fronts.pop();
+  return fronts;
+}
+function crowdingDistance(pop, frontIdx) {
+  const n = frontIdx.length;
+  for (const i of frontIdx) pop[i].crowd = 0;
+  if (n <= 2) { for (const i of frontIdx) pop[i].crowd = Infinity; return; }
+  for (const o of ['cost','carbon']) {
+    frontIdx.sort((a,b) => pop[a][o] - pop[b][o]);
+    pop[frontIdx[0]].crowd = Infinity;
+    pop[frontIdx[n-1]].crowd = Infinity;
+    const range = Math.max(pop[frontIdx[n-1]][o] - pop[frontIdx[0]][o], 1e-12);
+    for (let k = 1; k < n-1; k++) {
+      pop[frontIdx[k]].crowd += (pop[frontIdx[k+1]][o] - pop[frontIdx[k-1]][o])/range;
+    }
+  }
+}
+function tournamentSelect(pop, k) {
+  let best = randInt(pop.length);
+  for (let i = 1; i < k; i++) {
+    const c = randInt(pop.length);
+    if (pop[c].rank < pop[best].rank ||
+       (pop[c].rank === pop[best].rank && pop[c].crowd > pop[best].crowd)) best = c;
+  }
+  return pop[best].g.slice();
+}
+function crossover(p1, p2, pCx) {
+  if (RND() > pCx) return [p1.slice(), p2.slice()];
+  const point = 1 + randInt(p1.length - 1);
+  return [p1.slice(0,point).concat(p2.slice(point)), p2.slice(0,point).concat(p1.slice(point))];
+}
+function mutate(g, pMut) {
+  const out = g.slice();
+  for (let i = 0; i < out.length; i++) if (RND() < pMut) out[i] = randInt(CHOICE_BOUNDS[i]);
+  return out;
+}
+function evaluate(g, IN) {
+  const r = designBridge(g, IN);
+  return { g, cost:r.cost, carbon:r.carbon, viol:r.viol,
+           feasible:r.feasible, info:r.info, rank:0, crowd:0 };
+}
+
+/* exact 2-D hypervolume of a minimization front w.r.t. reference (rC, rB) */
+function hypervolume2D(pts, rC, rB) {
+  const p = pts.filter(x => x.cost < rC && x.carbon < rB).sort((a,b) => a.cost - b.cost);
+  let hv = 0, prevB = rB;
+  for (const q of p) {
+    if (q.carbon >= prevB) continue;
+    hv += (rC - q.cost)*(prevB - q.carbon);
+    prevB = q.carbon;
+  }
+  return hv;
+}
+
+/* dedupe + sort a non-dominated set */
+function tidyFront(list) {
+  const seen = new Set();
+  return list.filter(p => {
+    const k = p.cost.toFixed(2) + '|' + p.carbon.toFixed(2);
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  }).sort((a,b) => a.cost - b.cost);
+}
+
+/* --------------------------------------------------------------------------
+   gaRun — a generator. It yields once per generation; the driver may pass
+   `true` into next() to request a graceful early stop. This one body serves
+   both the Worker and the main-thread time-sliced fallback.
+   -------------------------------------------------------------------------- */
+function* gaRun(IN, hp) {
+  RND = makeRng(hp.seed);
+  const t0 = Date.now();
+  const N = hp.popSize;
+
+  let pop = [];
+  for (let i = 0; i < N; i++) pop.push(evaluate(randomGenome(), IN));
+  let fronts = fastNonDominatedSort(pop);
+  for (const f of fronts) crowdingDistance(pop, f);
+
+  /* fixed hypervolume reference from the first feasible generation */
+  let refC = null, refB = null, hvBox = 1;
+  const setRef = feas => {
+    if (refC !== null || !feas.length) return;
+    refC = Math.max(...feas.map(p => p.cost))*1.05;
+    refB = Math.max(...feas.map(p => p.carbon))*1.05;
+    hvBox = Math.max(refC*refB, 1e-9);
+  };
+  setRef(pop.filter(p => p.feasible));
+
+  const history = [];
+  let stagCount = 0, bestCost = Infinity, bestCarbon = Infinity, bestHv = 0;
+  let evals = N, gensRun = 0, stoppedBy = 'max generations';
+
+  for (let gen = 0; gen < hp.maxGen; gen++) {
+    const offspring = [];
+    while (offspring.length < N) {
+      const p1 = tournamentSelect(pop, hp.kTour);
+      const p2 = tournamentSelect(pop, hp.kTour);
+      let [c1, c2] = crossover(p1, p2, hp.pCx);
+      c1 = mutate(c1, hp.pMut);
+      c2 = mutate(c2, hp.pMut);
+      offspring.push(evaluate(c1, IN)); evals++;
+      if (offspring.length < N) { offspring.push(evaluate(c2, IN)); evals++; }
+    }
+
+    const combined = pop.concat(offspring);
+    fronts = fastNonDominatedSort(combined);
+    const newPop = [];
+    let fi = 0;
+    while (fi < fronts.length && newPop.length + fronts[fi].length <= N) {
+      crowdingDistance(combined, fronts[fi]);
+      for (const idx of fronts[fi]) newPop.push(combined[idx]);
+      fi++;
+    }
+    if (newPop.length < N && fi < fronts.length) {
+      crowdingDistance(combined, fronts[fi]);
+      const lastFront = fronts[fi].slice().sort((a,b) => combined[b].crowd - combined[a].crowd);
+      for (const idx of lastFront) { if (newPop.length >= N) break; newPop.push(combined[idx]); }
+    }
+    if (hp.elite > 0) {
+      /* an elite may only displace the weakest member, never a better design */
+      const worse = (x, y) => (x.rank - y.rank) || (y.crowd - x.crowd);
+      const eliteCands = pop.filter(p => p.feasible).sort(worse);
+      for (let e = 0; e < Math.min(hp.elite, eliteCands.length); e++) {
+        if (newPop.includes(eliteCands[e])) continue;
+        let w = 0;
+        for (let i = 1; i < newPop.length; i++) if (worse(newPop[i], newPop[w]) > 0) w = i;
+        if (worse(newPop[w], eliteCands[e]) > 0) newPop[w] = eliteCands[e];
+      }
+    }
+    pop = newPop;
+    gensRun = gen + 1;
+
+    const feasible = pop.filter(p => p.feasible);
+    setRef(feasible);
+    const curBestCost   = feasible.length ? Math.min(...feasible.map(p => p.cost))   : Infinity;
+    const curBestCarbon = feasible.length ? Math.min(...feasible.map(p => p.carbon)) : Infinity;
+
+    const liveFrontIdx = fastNonDominatedSort(pop)[0] || [];
+    const liveFront = tidyFront(liveFrontIdx.map(i => pop[i]).filter(p => p.feasible));
+    const hv = (refC !== null) ? hypervolume2D(liveFront, refC, refB)/hvBox : 0;
+
+    history.push({
+      gen,
+      bestCost:   isFinite(curBestCost)   ? curBestCost   : null,
+      bestCarbon: isFinite(curBestCarbon) ? curBestCarbon : null,
+      feasibleCount: feasible.length,
+      frontSize: liveFront.length,
+      hv,
+    });
+
+    const improved = curBestCost < bestCost - 1e-3 || curBestCarbon < bestCarbon - 1e-3 || hv > bestHv + 1e-7;
+    if (improved) {
+      bestCost = Math.min(bestCost, curBestCost);
+      bestCarbon = Math.min(bestCarbon, curBestCarbon);
+      bestHv = Math.max(bestHv, hv);
+      stagCount = 0;
+    } else stagCount++;
+
+    const stop = yield {
+      gen: gen + 1, maxGen: hp.maxGen, stagCount, stagLimit: hp.stagLimit,
+      evals, hv, frontSize: liveFront.length, feasibleCount: feasible.length,
+      bestCost: history[history.length-1].bestCost,
+      bestCarbon: history[history.length-1].bestCarbon,
+      front: liveFront.map(p => [p.cost, p.carbon]),
+      elapsed: Date.now() - t0,
+    };
+    if (stop) { stoppedBy = 'user'; break; }
+    if (stagCount >= hp.stagLimit) { stoppedBy = 'stagnation'; break; }
+  }
+
+  const finalFronts = fastNonDominatedSort(pop);
+  for (const f of finalFronts) crowdingDistance(pop, f);
+  const pareto = tidyFront((finalFronts[0] || []).map(i => pop[i]).filter(p => p.feasible));
+  /* dominated cloud: distinct objective pairs only. A converged population is
+     mostly duplicates of the front, and plotting 300 coincident markers is
+     both slow and misleading. */
+  const seenObj = new Set(pareto.map(p => p.cost.toFixed(2) + '|' + p.carbon.toFixed(2)));
+  const dominated = [];
+  for (const p of pop) {
+    if (!p.feasible) continue;
+    const k = p.cost.toFixed(2) + '|' + p.carbon.toFixed(2);
+    if (seenObj.has(k)) continue;
+    seenObj.add(k);
+    dominated.push([p.cost, p.carbon]);
+  }
+
+  return {
+    pareto, dominated, history,
+    manifest: {
+      seed: hp.seed, popSize: hp.popSize, maxGen: hp.maxGen, gensRun,
+      stagLimit: hp.stagLimit, pMut: hp.pMut, pCx: hp.pCx, kTour: hp.kTour, elite: hp.elite,
+      evals, stoppedBy, elapsedMs: Date.now() - t0,
+      hvRef: refC === null ? null : { cost: refC, carbon: refB },
+      designSpace: DESIGN_SPACE_SIZE,
+    },
+  };
+}
+
+return {
+  gaRun, designBridge, hypervolume2D,
+  meta: { CHOICES, CONSTANTS, CONSTRAINTS, DERIVED_RULES,
+          CONCRETE_DATA, STEEL_DATA, BAR_ORDER, DESIGN_SPACE_SIZE },
+};
+}
+</script>
+<script>
+"use strict";
+/* ============================================================================
+   PART A — boot, helpers, reference panel, inputs
+   ========================================================================== */
+const K = KERNEL();
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const S = (tag, attrs) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  return e;
+};
+const T = (x, y, txt, attrs) => {
+  const t = S('text', Object.assign({ x, y, 'font-size':10, fill:'var(--ink-2)' }, attrs || {}));
+  t.textContent = txt;
+  return t;
+};
+
+const fmt = {
+  usd:  v => '$' + Math.round(v).toLocaleString('en-US'),
+  usdk: v => '$' + (v/1000).toFixed(v < 100000 ? 1 : 0) + 'k',
+  kg:   v => Math.round(v).toLocaleString('en-US') + ' kg',
+  t:    v => (v/1000).toFixed(1) + ' t',
+  m3:   v => v.toFixed(1) + ' m³',
+  mm:   v => Math.round(v) + ' mm',
+  mpa:  v => v + ' MPa',
+  pct:  v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%',
+  n:    (v, d) => v.toLocaleString('en-US', { maximumFractionDigits: d ?? 0 }),
+  big:  v => v >= 1e9 ? (v/1e6).toPrecision(3) + '×10⁶' : v.toLocaleString('en-US'),
+};
+
+const state = {
+  engine: 'main',
+  worker: null,
+  running: false,
+  cancel: false,
+  result: null,       // { pareto, dominated, history, manifest }
+  selIdx: 0,
+  weight: 0.5,
+  view: 'section',
+  convMode: 'obj',
+  sort: { key: 'cost', dir: 1 },
+  live: null,
+};
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ---- palettes for quantity bars (resolved per theme) ---------------------- */
+const PALETTES = {
+  paper:     ['#523B28','#6B5037','#8A6B45','#A98A5C','#C3A878','#DBCAAE',
+              '#2E7D32','#4A9A50','#78B36F','#A6CB8E','#C0392B','#D97F73'],
+  blueprint: ['#7FC4EC','#5FA8D8','#4A8DC0','#3A73A6','#2C5670','#1B3C50',
+              '#63E0A6','#48C48C','#35A874','#248C5D','#FF8E7A','#D97062'],
+};
+const palette = () => PALETTES[document.documentElement.dataset.theme] || PALETTES.paper;
+
+/* ============================================================================
+   §04 REFERENCE — rendered from the kernel's own declarations
+   ========================================================================== */
+function renderReference() {
+  const g = $('refGrid');
+  const m = K.meta;
+  const parts = [];
+  const head = txt => `<div class="field-group-header">${txt}</div>`;
+  const fld = (label, unit, value, note) => `
+    <div class="field">
+      <span class="field-label">${label}${unit ? ` <span class="unit">${unit}</span>` : ''}</span>
+      <div class="ro-value" title="${String(value).replace(/"/g,'&quot;')}">${value}</div>
+      ${note ? `<div class="constraint">${note}</div>` : ''}
+    </div>`;
+
+  parts.push(head(`Decision variables · ${m.CHOICES.length} genes · search space ${fmt.big(m.DESIGN_SPACE_SIZE)} combinations`));
+  m.CHOICES.forEach(c => parts.push(fld(
+    c.label, c.unit, c.values.map(v => (c.unit === '—' ? v.toFixed(2) : v)).join(', '),
+    `${c.values.length} choice${c.values.length > 1 ? 's' : ''}${c.note ? ' · ' + c.note : ''}`)));
+
+  parts.push(head('Design constraints · enforced by penalty in the fitness function'));
+  m.CONSTRAINTS.forEach(c => parts.push(fld(c.label, '', c.expr, c.note)));
+
+  parts.push(head('Material database · cost (USD) &amp; embodied carbon (kgCO₂e) per unit'));
+  Object.entries(m.CONCRETE_DATA).forEach(([fc, [c, co2]]) =>
+    parts.push(fld(`Concrete f'c = ${fc}`, '$/m³ · kgCO₂/m³', `$${c.toFixed(0)} · ${co2.toFixed(0)}`,
+      `carbon intensity ${(co2/c).toFixed(2)} kgCO₂ per $`)));
+  Object.entries(m.STEEL_DATA).forEach(([fy, [c, co2]]) =>
+    parts.push(fld(`Steel fy = ${fy}`, '$/kg · kgCO₂/kg', `$${c.toFixed(2)} · ${co2.toFixed(2)}`,
+      `carbon intensity ${(co2/c).toFixed(2)} kgCO₂ per $`)));
+
+  parts.push(head('Auto-derived geometry · computed from the primary inputs'));
+  m.DERIVED_RULES.forEach(d => parts.push(fld(d.label, d.note || '', d.expr)));
+
+  parts.push(head('Fixed engineering constants · AASHTO LRFD'));
+  m.CONSTANTS.forEach(c => parts.push(fld(c.label, c.unit, c.value)));
+
+  g.innerHTML = parts.join('');
+}
+
+/* ============================================================================
+   INPUTS
+   ========================================================================== */
+const NUM_IDS = ['bridgeLength','numLanes','laneWidth','shoulder','sid','tAsp','pierHeight',
+                 'cover','popSize','maxGen','stagLimit','pMut','pCx','kTour','elite','seed'];
+
+function clampInput(el) {
+  const v = parseFloat(el.value);
+  const mn = parseFloat(el.min), mx = parseFloat(el.max);
+  const bad = !isFinite(v) || (isFinite(mn) && v < mn) || (isFinite(mx) && v > mx);
+  el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+  return bad ? null : v;
+}
+const val = id => {
+  const v = clampInput($(id));
+  return v == null ? parseFloat($(id).defaultValue) : v;
+};
+
+function readInputs() {
+  const bridge_length_m = val('bridgeLength');
+  const num_lanes  = Math.round(val('numLanes'));
+  const num_spans  = Math.max(1, Math.round(bridge_length_m/10));
+  const lane_width = val('laneWidth');
+  const shoulder   = val('shoulder');
+  const sid        = val('sid');
+  const t_asp_mm   = val('tAsp');
+
+  const total_width_m = num_lanes*lane_width + 2*shoulder + 2*0.5;
+  let num_main_girders = Math.max(2, Math.round(total_width_m/3.5));
+  if (num_main_girders > 5) num_main_girders = 5;
+  const spacing_mm = Math.ceil(total_width_m*1000/num_main_girders/100 - 1e-6)*100;
+  const num_secondary_beams = 10;
+
+  return {
+    bridge_length_mm: bridge_length_m*1000,
+    num_spans,
+    main_girder_spacing_mm: spacing_mm,
+    num_main_girders,
+    secondary_beam_spacing_mm: bridge_length_m*1000/num_spans/num_secondary_beams,
+    num_secondary_beams,
+    cover_mm: val('cover'),
+    cantilever_length_mm: spacing_mm/2,
+    pier_height_m: val('pierHeight'),
+    n_piers_per_bent: 2,
+    t_asp_mm, sid,
+    num_lanes, lane_width, total_width_m,
+    deck_width_m: spacing_mm*num_main_girders/1000,
+    span_length_m: bridge_length_m/num_spans,
+  };
+}
+function readHP() {
+  return {
+    popSize:   Math.round(val('popSize')),
+    maxGen:    Math.round(val('maxGen')),
+    stagLimit: Math.round(val('stagLimit')),
+    pMut:      val('pMut'),
+    pCx:       val('pCx'),
+    kTour:     Math.round(val('kTour')),
+    elite:     Math.round(val('elite')),
+    seed:      Math.round(val('seed')),
+  };
+}
+
+function renderDerived() {
+  const IN = readInputs();
+  const Ls = IN.main_girder_spacing_mm;
+  const cells = [
+    ['spans', IN.num_spans, false],
+    ['span length', IN.span_length_m.toFixed(1) + ' m', IN.span_length_m > 40],
+    ['deck width', IN.deck_width_m.toFixed(2) + ' m', false],
+    ['main girders', IN.num_main_girders, false],
+    ['spacing Ls', Ls + ' mm', Ls < 2000 || Ls > 3500],
+    ['cantilever Lc', (Ls/2) + ' mm', false],
+    ['x-girders/span', IN.num_secondary_beams, false],
+    ['bents', IN.num_spans - 1, false],
+  ];
+  $('derived').innerHTML = cells.map(([k, v, flag]) =>
+    `<div class="dcell${flag ? ' flag' : ''}"><div class="dk">${k}</div><div class="dv">${v}</div></div>`).join('');
+  $('seedBadge').textContent = 'seed: ' + readHP().seed;
+}
+
+function updateWeight() {
+  state.weight = val('weight') != null ? parseFloat($('weight').value)/100 : 0.5;
+  $('wCarbonVal').textContent = state.weight.toFixed(2);
+  $('wCostVal').textContent = (1 - state.weight).toFixed(2);
+  if (state.result && !state.running) { state.selIdx = preferredIdx(); pickAndRender(); }
+}
+
+/* ============================================================================
+   ENGINE — Web Worker if the browser allows it, time-sliced main thread if not
+   ========================================================================== */
+function workerSource() {
+  return 'const KERNEL = ' + KERNEL.toString() + ';\n' +
+`const K = KERNEL();
+let stopFlag = false;
+const breathe = () => new Promise(r => setTimeout(r, 0));
+onmessage = async function (e) {
+  const m = e.data;
+  if (m.type === 'ping') { postMessage({ type: 'pong' }); return; }
+  if (m.type === 'cancel') { stopFlag = true; return; }
+  if (m.type === 'run') {
+    stopFlag = false;
+    try {
+      const it = K.gaRun(m.IN, m.hp);
+      let r = it.next(), last = 0;
+      while (!r.done) {
+        const now = Date.now();
+        if (now - last > 90) {
+          last = now;
+          postMessage({ type: 'tick', tick: r.value });
+          await breathe();               /* lets a queued cancel message in */
+        }
+        r = it.next(stopFlag);
+      }
+      postMessage({ type: 'done', result: r.value });
+    } catch (err) {
+      postMessage({ type: 'fail', message: String(err && err.message || err) });
+    }
+  }
+};`;
+}
+
+function initEngine() {
+  return new Promise(resolve => {
+    let w;
+    try {
+      const blob = new Blob([workerSource()], { type: 'application/javascript' });
+      w = new Worker(URL.createObjectURL(blob));
+    } catch (e) { return resolve(null); }
+    const timer = setTimeout(() => { try { w.terminate(); } catch (e) {} resolve(null); }, 1500);
+    w.onerror = () => { clearTimeout(timer); try { w.terminate(); } catch (e) {} resolve(null); };
+    w.onmessage = e => {
+      if (e.data && e.data.type === 'pong') { clearTimeout(timer); resolve(w); }
+    };
+    try { w.postMessage({ type: 'ping' }); }
+    catch (e) { clearTimeout(timer); resolve(null); }
+  });
+}
+
+async function runOnMainThread(IN, hp, onTick) {
+  const it = K.gaRun(IN, hp);
+  let r = it.next();
+  let lastPaint = 0;
+  while (!r.done) {
+    const t0 = performance.now();
+    while (!r.done && performance.now() - t0 < 12) r = it.next(state.cancel);
+    if (r.done) break;
+    const now = performance.now();
+    if (now - lastPaint > 80) { lastPaint = now; onTick(r.value); }
+    await new Promise(rq => requestAnimationFrame(rq));
+  }
+  return r.value;
+}
+</script>
+<script>
+"use strict";
+/* ============================================================================
+   PART B — run orchestration, Pareto chart, convergence chart
+   ========================================================================== */
+
+function setRunning(on) {
+  state.running = on;
+  $('runBtn').disabled = on;
+  $('cancelBtn').disabled = !on;
+  $('spin').hidden = !on;
+}
+function status(txt) { $('runStatus').textContent = txt; }
+function meters(gen, maxGen, stag, stagLimit) {
+  $('mGen').style.width  = Math.min(100, 100*gen/Math.max(maxGen,1)) + '%';
+  $('mStag').style.width = Math.min(100, 100*stag/Math.max(stagLimit,1)) + '%';
+}
+
+function onTick(t) {
+  state.live = t;
+  meters(t.gen, t.maxGen, t.stagCount, t.stagLimit);
+  status(`gen ${t.gen}/${t.maxGen} · front ${t.frontSize} · HV ${(t.hv*100).toFixed(2)}% · ` +
+         `${fmt.n(t.evals)} evals · ${(t.elapsed/1000).toFixed(1)}s`);
+  if (t.front.length) {
+    $('results').classList.add('shown');
+    renderPareto({ pts: t.front.map(p => ({ cost:p[0], carbon:p[1] })), dominated: [], live: true });
+  }
+}
+
+async function onRun(auto) {
+  auto = auto === true;
+  if (state.running) return;
+  const IN = readInputs(), hp = readHP();
+  state.cancel = false;
+  setRunning(true);
+  status('initializing population…');
+  meters(0, hp.maxGen, 0, hp.stagLimit);
+  writeHash();
+
+  const t0 = performance.now();
+  let result = null;
+  try {
+    if (state.worker) {
+      result = await new Promise((resolve, reject) => {
+        const w = state.worker;
+        w.onmessage = e => {
+          const m = e.data;
+          if (m.type === 'tick') onTick(m.tick);
+          else if (m.type === 'done') resolve(m.result);
+          else if (m.type === 'fail') reject(new Error(m.message));
+        };
+        w.onerror = ev => reject(new Error(ev.message || 'worker error'));
+        w.postMessage({ type: 'run', IN, hp });
+      });
+    } else {
+      result = await runOnMainThread(IN, hp, onTick);
+    }
+  } catch (err) {
+    console.error(err);
+    status('error: ' + err.message);
+    setRunning(false);
+    return;
+  }
+
+  const secs = ((performance.now() - t0)/1000).toFixed(1);
+  state.result = result;
+  state.result.IN = IN;
+  state.live = null;
+  state.selIdx = preferredIdx();
+  meters(result.manifest.gensRun, hp.maxGen, 0, hp.stagLimit);
+
+  if (!result.pareto.length) {
+    status(`⚠ no feasible front after ${result.manifest.gensRun} generations`);
+  } else {
+    status(`${result.pareto.length} non-dominated design${result.pareto.length === 1 ? '' : 's'} · ${result.manifest.gensRun} gens · ` +
+           `${fmt.n(result.manifest.evals)} evals · ${secs}s · stopped by ${result.manifest.stoppedBy}`);
+  }
+  $('footManifest').textContent =
+    `run · seed ${result.manifest.seed} · pop ${result.manifest.popSize} · ` +
+    `${result.manifest.gensRun} generations · ${fmt.n(result.manifest.evals)} evaluations · ` +
+    `${(result.manifest.elapsedMs/1000).toFixed(1)}s · engine ${state.engine} · ` +
+    `search space ${fmt.big(result.manifest.designSpace)}`;
+
+  setRunning(false);
+  $('results').classList.add('shown');
+  pickAndRender();
+  renderConvergence();
+  if (!auto && !onRun._scrolled) {
+    onRun._scrolled = true;
+    setTimeout(() => $('results').scrollIntoView({ block:'start' }), 150);
+  }
+}
+
+function onCancel() {
+  if (!state.running) return;
+  state.cancel = true;
+  if (state.worker) state.worker.postMessage({ type: 'cancel' });
+  status('stopping after this generation…');
+}
+
+/* ---- anchors + preference pick ------------------------------------------- */
+function anchorsOf(pareto) {
+  if (!pareto.length) return null;
+  const minCost   = pareto.reduce((a,b) => a.cost   < b.cost   ? a : b);
+  const minCarbon = pareto.reduce((a,b) => a.carbon < b.carbon ? a : b);
+  const cmin = minCost.cost,   cmax = Math.max(...pareto.map(p => p.cost));
+  const bmin = minCarbon.carbon, bmax = Math.max(...pareto.map(p => p.carbon));
+  const cspan = Math.max(cmax - cmin, 1e-9), bspan = Math.max(bmax - bmin, 1e-9);
+  const wB = state.weight, wC = 1 - state.weight;
+  let pref = pareto[0], bestD = Infinity;
+  for (const p of pareto) {
+    const dc = (p.cost - cmin)/cspan, db = (p.carbon - bmin)/bspan;
+    const d = Math.sqrt(wC*dc*dc + wB*db*db);
+    if (d < bestD) { bestD = d; pref = p; }
+  }
+  return { minCost, minCarbon, pref, cmin, cmax, bmin, bmax };
+}
+
+function preferredIdx() {
+  const P = state.result ? state.result.pareto : [];
+  const A = anchorsOf(P);
+  return A ? P.indexOf(A.pref) : 0;
+}
+
+/* marginal abatement cost at index i: $ per kg CO2e avoided by stepping toward
+   the greener neighbour on the front */
+function abatement(pareto, i) {
+  if (pareto.length < 2) return null;
+  const a = pareto[Math.max(0, i - 1)], b = pareto[Math.min(pareto.length - 1, i + 1)];
+  const dC = b.cost - a.cost, dB = a.carbon - b.carbon;
+  if (dB <= 1e-9) return null;
+  return dC/dB;
+}
+
+function pickAndRender() {
+  const P = state.result.pareto;
+  const A = anchorsOf(P);
+  if (!A) {
+    $('cards').innerHTML = '<div class="empty" style="grid-column:1/-1">No feasible designs found. Increase population, relax inputs, or try another seed.</div>';
+    $('paretoChart').innerHTML = ''; $('drawing').innerHTML = '';
+    $('dcrList').innerHTML = ''; $('qtyBlock').innerHTML = '';
+    $('paretoTable').innerHTML = '<tr><td class="empty">—</td></tr>';
+    ['selMeta','tblMeta','tradeBadge'].forEach(id => { $(id).textContent = ''; });
+    $('qtyTotals').textContent = $('sheetTitle').textContent = '—';
+    return;
+  }
+  if (!P[state.selIdx]) state.selIdx = preferredIdx();
+  renderCards(P, A);
+  renderPareto({ pts: P, dominated: state.result.dominated, anchors: A, selIdx: state.selIdx });
+  renderSelected();
+  renderTable(P, A);
+  const mac = abatement(P, state.selIdx);
+  $('tradeBadge').textContent =
+    `front spans ${fmt.usd(A.cmin)}–${fmt.usd(A.cmax)} (${fmt.pct((A.cmax/A.cmin-1)*100)}) · ` +
+    `${fmt.t(A.bmin)}–${fmt.t(A.bmax)} CO₂e (${fmt.pct((A.bmax/A.bmin-1)*100)})` +
+    (mac != null ? ` · marginal abatement here ≈ $${mac.toFixed(2)}/kgCO₂e` : '');
+}
+
+function selectIdx(i) {
+  const P = state.result && state.result.pareto;
+  if (!P || !P.length) return;
+  state.selIdx = Math.max(0, Math.min(P.length - 1, i));
+  const A = anchorsOf(P);
+  renderCards(P, A);
+  renderPareto({ pts: P, dominated: state.result.dominated, anchors: A, selIdx: state.selIdx });
+  renderSelected();
+  renderTable(P, A);
+  const mac = abatement(P, state.selIdx);
+  if (mac != null) {
+    const t = $('tradeBadge').textContent.split(' · marginal')[0];
+    $('tradeBadge').textContent = t + ` · marginal abatement here ≈ $${mac.toFixed(2)}/kgCO₂e`;
+  }
+}
+
+/* ---- scenario cards ------------------------------------------------------- */
+function renderCards(P, A) {
+  const sel = P[state.selIdx];
+  const rows = [
+    { cls:'k-cost',   tag:'min cost',   title:'Minimum <em>Cost</em>',   p:A.minCost },
+    { cls:'k-pref',   tag:'preference', title:'<em>Your</em> Preference', p:A.pref },
+    { cls:'k-carbon', tag:'min carbon', title:'Minimum <em>Carbon</em>', p:A.minCarbon },
+  ];
+  $('cards').innerHTML = rows.map(r => {
+    const i = r.p.info;
+    const dCost = (r.p.cost/sel.cost - 1)*100;
+    const dCarb = (r.p.carbon/sel.carbon - 1)*100;
+    const cl = v => Math.abs(v) < 0.05 ? 'zero' : (v > 0 ? 'up' : 'down');
+    const idx = P.indexOf(r.p);
+    return `<div class="card ${r.cls}${idx === state.selIdx ? ' active' : ''}" data-idx="${idx}"
+                 role="button" tabindex="0" aria-pressed="${idx === state.selIdx}">
+      <div class="sc-tag"><span>${r.tag}</span><span>#${idx + 1}</span></div>
+      <h3>${r.title}</h3>
+      <div class="bigmetric"><span class="k">Cost</span>
+        <span><span class="v">${fmt.usd(r.p.cost)}</span>
+        <span class="delta ${cl(dCost)}">${Math.abs(dCost) < 0.05 ? 'selected' : fmt.pct(dCost)}</span></span></div>
+      <div class="bigmetric"><span class="k">CO₂e</span>
+        <span><span class="v">${fmt.t(r.p.carbon)}</span>
+        <span class="delta ${cl(dCarb)}">${Math.abs(dCarb) < 0.05 ? 'selected' : fmt.pct(dCarb)}</span></span></div>
+      <div class="metric"><span class="k">f'c / fy</span><span class="v">${i.fc} / ${i.fy} MPa</span></div>
+      <div class="metric"><span class="k">Girder h × b</span><span class="v">${i.h_mg} × ${i.b_mg}</span></div>
+      <div class="metric"><span class="k">Slab ts</span><span class="v">${fmt.mm(i.ts_mm)}</span></div>
+      <div class="metric"><span class="k">X-girder h × b</span><span class="v">${Math.round(i.h_xg)} × ${i.b_xg}</span></div>
+      <div class="metric"><span class="k">Pier b × t</span><span class="v">${i.n_bents ? `${i.pier_b} × ${i.pier_t}` : 'none'}</span></div>
+      <div class="metric"><span class="k">Frame beam h</span><span class="v">${i.n_bents ? fmt.mm(i.beam_h) : 'none'}</span></div>
+      <div class="metric"><span class="k">Concrete</span><span class="v">${fmt.m3(i.V_total_m3)}</span></div>
+      <div class="metric"><span class="k">Steel</span><span class="v">${fmt.n(i.M_steel_total_kg)} kg</span></div>
+      <div class="metric"><span class="k">Steel rate</span><span class="v">${i.steel_rate_kg_m3.toFixed(0)} kg/m³</span></div>
+      <div class="metric"><span class="k">Cost / m² deck</span><span class="v">$${fmt.n(r.p.cost/i.deck_area_m2)}</span></div>
+    </div>`;
+  }).join('');
+  [...$('cards').querySelectorAll('.card')].forEach(c => {
+    const go = () => selectIdx(+c.dataset.idx);
+    c.addEventListener('click', go);
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
+
+/* ============================================================================
+   PARETO CHART
+   ========================================================================== */
+const tip = $('tooltip');
+function showTip(evt, text) {
+  tip.textContent = text;
+  const half = tip.offsetWidth/2 + 8;
+  tip.style.left = Math.max(half, Math.min(innerWidth - half, evt.clientX)) + 'px';
+  tip.style.top  = Math.max(tip.offsetHeight + 20, evt.clientY) + 'px';
+  tip.classList.add('show');
+}
+const hideTip = () => tip.classList.remove('show');
+
+function renderPareto(opt) {
+  const svg = $('paretoChart');
+  svg.innerHTML = '';
+  const pts = opt.pts || [];
+  if (!pts.length) return;
+
+  const W = 760, H = 470, ml = 86, mr = 26, mt = 26, mb = 62;
+  const iw = W - ml - mr, ih = H - mt - mb;
+
+  const xs = pts.map(p => p.cost), ys = pts.map(p => p.carbon);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+
+  /* let the dominated cloud stretch the domain, but never enough to squash the
+     front itself — cap the extension at 60% of the front's own span */
+  const dom = opt.dominated || [];
+  if (dom.length) {
+    const xCap = x1 + Math.max((x1 - x0)*0.6, x1*0.03);
+    const yCap = y1 + Math.max((y1 - y0)*0.6, y1*0.03);
+    dom.forEach(([c, b]) => {
+      if (c <= xCap && b <= yCap) { x1 = Math.max(x1, c); y1 = Math.max(y1, b); }
+    });
+  }
+  const xp = Math.max((x1 - x0)*0.08, x1*0.012), yp = Math.max((y1 - y0)*0.08, y1*0.012);
+  x0 -= xp; x1 += xp; y0 -= yp; y1 += yp;
+  const X = v => ml + ((v - x0)/(x1 - x0))*iw;
+  const Y = v => mt + (1 - (v - y0)/(y1 - y0))*ih;
+
+  /* grid + ticks: enough decimals that neighbouring labels always differ */
+  const dec = span => Math.min(2, Math.max(0, Math.ceil(-Math.log10(span/5000))));
+  const xd = Math.max(x1 < 100000 ? 1 : 0, dec(x1 - x0)), yd = dec(y1 - y0);
+  for (let i = 0; i <= 5; i++) {
+    const gy = mt + ih*i/5, gx = ml + iw*i/5;
+    svg.appendChild(S('line', { x1:ml, x2:ml+iw, y1:gy, y2:gy, stroke:'var(--grid)' }));
+    svg.appendChild(S('line', { x1:gx, x2:gx, y1:mt, y2:mt+ih, stroke:'var(--grid)' }));
+    svg.appendChild(T(gx, H - mb + 18, '$' + ((x0 + (x1-x0)*i/5)/1000).toFixed(xd) + 'k', { 'text-anchor':'middle' }));
+    svg.appendChild(T(ml - 10, gy + 3, ((y0 + (y1-y0)*(5-i)/5)/1000).toFixed(yd) + ' t', { 'text-anchor':'end' }));
+  }
+  svg.appendChild(S('line', { x1:ml, x2:ml+iw, y1:mt+ih, y2:mt+ih, stroke:'var(--struct)', 'stroke-width':1.5 }));
+  svg.appendChild(S('line', { x1:ml, x2:ml, y1:mt, y2:mt+ih, stroke:'var(--struct)', 'stroke-width':1.5 }));
+  svg.appendChild(T(ml + iw/2, H - 8, 'COST  (USD)',
+    { 'text-anchor':'middle', 'font-size':11, fill:'var(--struct)', 'font-weight':700 }));
+  const yt = T(20, mt + ih/2, 'EMBODIED CARBON  (t CO₂e)',
+    { 'text-anchor':'middle', 'font-size':11, fill:'var(--struct)', 'font-weight':700 });
+  yt.setAttribute('transform', `rotate(-90 20 ${mt + ih/2})`);
+  svg.appendChild(yt);
+
+  /* dominated cloud — only advertised in the legend when it actually has points */
+  let domDrawn = 0;
+  (opt.dominated || []).forEach(([c, b]) => {
+    if (c < x0 || c > x1 || b < y0 || b > y1) return;
+    svg.appendChild(S('circle', { cx:X(c), cy:Y(b), r:2.4, fill:'var(--line)', opacity:0.42 }));
+    domDrawn++;
+  });
+  $('legDom').hidden = domDrawn === 0;
+
+  /* ideal / nadir framing */
+  const A = opt.anchors;
+  if (A && !opt.live) {
+    svg.appendChild(S('rect', { x:X(A.cmin), y:Y(A.bmax), width:Math.max(X(A.cmax)-X(A.cmin),1),
+      height:Math.max(Y(A.bmin)-Y(A.bmax),1), fill:'var(--struct)', opacity:0.045 }));
+    svg.appendChild(S('circle', { cx:X(A.cmin), cy:Y(A.bmin), r:4, fill:'none',
+      stroke:'var(--struct)', 'stroke-width':1.2, 'stroke-dasharray':'2 2' }));
+    svg.appendChild(T(X(A.cmin) - 4, Y(A.bmin) + 21, 'utopia (infeasible)', { 'font-size':9, opacity:0.75 }));
+  }
+
+  /* front polyline */
+  if (pts.length > 1) {
+    const sorted = pts.slice().sort((a,b) => a.cost - b.cost);
+    svg.appendChild(S('path', {
+      d: sorted.map((p,i) => (i ? 'L' : 'M') + X(p.cost) + ' ' + Y(p.carbon)).join(' '),
+      fill:'none', stroke:'var(--struct)', 'stroke-width':1.5, opacity: opt.live ? 0.35 : 0.55 }));
+  }
+
+  /* markers */
+  pts.forEach((p, i) => {
+    let r = 4.5, fill = 'var(--struct)', stroke = 'var(--surface-2)', sw = 1.4, lbl = null;
+    let lblCol = null;
+    if (A) {
+      if (p === A.minCost)   { r = 8; fill = 'var(--cost)';   sw = 2; lbl = 'min cost'; }
+      if (p === A.minCarbon) { r = 8; fill = 'var(--carbon)'; sw = 2; lbl = 'min carbon'; }
+      if (p === A.pref && p !== A.minCost && p !== A.minCarbon) {
+        r = 8; fill = 'var(--tan)'; stroke = 'var(--struct)'; sw = 2;
+        lbl = 'preference'; lblCol = 'var(--struct)';
+      }
+    }
+    const isSel = !opt.live && i === opt.selIdx;
+    if (isSel) {
+      svg.appendChild(S('circle', { cx:X(p.cost), cy:Y(p.carbon), r:r + 7, fill:'none',
+        stroke:'var(--struct)', 'stroke-width':1.2, 'stroke-dasharray':'3 3' }));
+    }
+    const c = S('circle', { cx:X(p.cost), cy:Y(p.carbon), r, fill, stroke, 'stroke-width':sw });
+    if (!opt.live) {
+      c.style.cursor = 'pointer';
+      const info = p.info;
+      const txt = `design #${i+1}\ncost    ${fmt.usd(p.cost)}\ncarbon  ${fmt.n(p.carbon)} kg` +
+        (info ? `\nf'c ${info.fc} · fy ${info.fy}\nMG ${info.h_mg}×${info.b_mg} · ts ${info.ts_mm}` +
+                `\nMG bars Ø ${info.dias_detail.mg_flex}` + (info.n_bents ? ` · pier ${info.pier_b}×${info.pier_t}` : '') : '');
+      c.addEventListener('mouseenter', e => showTip(e, txt));
+      c.addEventListener('mousemove',  e => showTip(e, txt));
+      c.addEventListener('mouseleave', hideTip);
+      c.addEventListener('click', () => { hideTip(); selectIdx(i); });
+    }
+    svg.appendChild(c);
+    if (lbl) svg.appendChild(T(X(p.cost), Y(p.carbon) - r - (isSel ? 13 : 7), lbl,
+      { 'text-anchor':'middle', 'font-size':9.5, 'font-weight':700, fill: lblCol || fill }));
+  });
+
+  if (opt.live) {
+    svg.appendChild(T(ml + iw - 4, mt + 12, 'live · generation ' + (state.live ? state.live.gen : ''),
+      { 'text-anchor':'end', 'font-size':10, fill:'var(--carbon)' }));
+  }
+}
+
+/* ============================================================================
+   CONVERGENCE CHART
+   ========================================================================== */
+function renderConvergence() {
+  const svg = $('convChart');
+  svg.innerHTML = '';
+  const hist = state.result ? state.result.history : [];
+  if (!hist.length) return;
+
+  const W = 760, H = 360, ml = 74, mr = 74, mt = 26, mb = 58;
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const gMax = Math.max(hist[hist.length-1].gen, 1);
+  const X = v => ml + (v/gMax)*iw;
+
+  const axes = (leftLab, leftCol, rightLab, rightCol) => {
+    svg.appendChild(S('line', { x1:ml, x2:ml+iw, y1:mt+ih, y2:mt+ih, stroke:'var(--struct)', 'stroke-width':1.5 }));
+    svg.appendChild(S('line', { x1:ml, x2:ml, y1:mt, y2:mt+ih, stroke:leftCol, 'stroke-width':1.5 }));
+    if (rightLab) svg.appendChild(S('line', { x1:ml+iw, x2:ml+iw, y1:mt, y2:mt+ih, stroke:rightCol, 'stroke-width':1.5 }));
+    const a = T(16, mt + ih/2, leftLab, { 'text-anchor':'middle', 'font-size':10.5, fill:leftCol, 'font-weight':700 });
+    a.setAttribute('transform', `rotate(-90 16 ${mt + ih/2})`); svg.appendChild(a);
+    if (rightLab) {
+      const b = T(W - 14, mt + ih/2, rightLab, { 'text-anchor':'middle', 'font-size':10.5, fill:rightCol, 'font-weight':700 });
+      b.setAttribute('transform', `rotate(90 ${W - 14} ${mt + ih/2})`); svg.appendChild(b);
+    }
+    svg.appendChild(T(ml + iw/2, H - 8, 'GENERATION',
+      { 'text-anchor':'middle', 'font-size':11, fill:'var(--struct)', 'font-weight':700 }));
+    const n = Math.min(8, gMax);
+    for (let i = 0; i <= n; i++) {
+      const v = Math.round(gMax*i/n);
+      svg.appendChild(T(X(v), H - mb + 18, v, { 'text-anchor':'middle' }));
+    }
+    for (let i = 0; i <= 4; i++) {
+      const gy = mt + ih*i/4;
+      svg.appendChild(S('line', { x1:ml, x2:ml+iw, y1:gy, y2:gy, stroke:'var(--grid)' }));
+    }
+  };
+  const line = (pts, col, dash, wid) => {
+    if (pts.length < 2) return;
+    svg.appendChild(S('path', { d: pts.map((p,i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' '),
+      fill:'none', stroke:col, 'stroke-width':wid || 2.4, 'stroke-dasharray':dash || null,
+      'stroke-linejoin':'round' }));
+  };
+  const yLabels = (lo, hi, fmtFn, col, side) => {
+    for (let i = 0; i <= 4; i++) {
+      const v = lo + (hi - lo)*(4 - i)/4, gy = mt + ih*i/4;
+      svg.appendChild(T(side === 'L' ? ml - 10 : ml + iw + 10, gy + 3, fmtFn(v),
+        { 'text-anchor': side === 'L' ? 'end' : 'start', fill:col }));
+    }
+  };
+
+  const feas = hist.filter(h => h.bestCost != null);
+  if (state.convMode === 'obj') {
+    $('convTitle').textContent = 'Objectives per generation';
+    if (!feas.length) {
+      svg.appendChild(T(W/2, H/2, 'No feasible designs encountered during evolution.',
+        { 'text-anchor':'middle', 'font-size':13, fill:'var(--cost)' }));
+      return;
+    }
+    const cLo = Math.min(...feas.map(h => h.bestCost)),  cHi = Math.max(...feas.map(h => h.bestCost));
+    const bLo = Math.min(...feas.map(h => h.bestCarbon)), bHi = Math.max(...feas.map(h => h.bestCarbon));
+    const YL = v => mt + (1 - (v - cLo)/Math.max(cHi - cLo, 1e-9))*ih;
+    const YR = v => mt + (1 - (v - bLo)/Math.max(bHi - bLo, 1e-9))*ih;
+    axes('BEST COST (USD)', 'var(--cost)', 'BEST CARBON (kg CO₂e)', 'var(--carbon)');
+    yLabels(cLo, cHi, fmt.usdk, 'var(--cost)', 'L');
+    yLabels(bLo, bHi, v => (v/1000).toFixed(0) + ' t', 'var(--carbon)', 'R');
+    line(feas.map(h => [X(h.gen), YL(h.bestCost)]), 'var(--cost)');
+    line(feas.map(h => [X(h.gen), YR(h.bestCarbon)]), 'var(--carbon)', '6 4');
+  } else if (state.convMode === 'hv') {
+    $('convTitle').textContent = 'Hypervolume of the front';
+    const hi = Math.max(...hist.map(h => h.hv), 1e-9);
+    const YH = v => mt + (1 - v/hi)*ih;
+    axes('HYPERVOLUME (fraction of reference box)', 'var(--struct)', null, null);
+    yLabels(0, hi, v => (v*100).toFixed(1) + '%', 'var(--struct)', 'L');
+    const pts = hist.map(h => [X(h.gen), YH(h.hv)]);
+    svg.appendChild(S('path', {
+      d: pts.map((p,i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') +
+         ` L ${X(gMax)} ${mt+ih} L ${ml} ${mt+ih} Z`,
+      fill:'var(--struct)', opacity:0.10 }));
+    line(pts, 'var(--struct)');
+    const last = hist[hist.length-1];
+    svg.appendChild(T(X(last.gen) - 6, YH(last.hv) - 10, (last.hv*100).toFixed(2) + '%',
+      { 'text-anchor':'end', 'font-size':11, 'font-weight':700, fill:'var(--struct)' }));
+  } else {
+    $('convTitle').textContent = 'Front size & feasible population';
+    const hi = Math.max(...hist.map(h => Math.max(h.frontSize, h.feasibleCount)), 1);
+    const YP = v => mt + (1 - v/hi)*ih;
+    axes('DESIGNS', 'var(--struct)', null, null);
+    yLabels(0, hi, v => Math.round(v), 'var(--struct)', 'L');
+    line(hist.map(h => [X(h.gen), YP(h.feasibleCount)]), 'var(--carbon)', '5 4', 2);
+    line(hist.map(h => [X(h.gen), YP(h.frontSize)]), 'var(--struct)');
+    svg.appendChild(T(ml + 8, mt + 14, '— front size   – – feasible in population',
+      { 'font-size':10, fill:'var(--ink-2)' }));
+  }
+}
+</script>
+<script>
+"use strict";
+/* ============================================================================
+   PART C — the drafting sheet: to-scale drawings of the selected design
+   ========================================================================== */
+
+function defs(svg) {
+  const d = S('defs', {});
+  d.innerHTML =
+    `<pattern id="pConc" width="7" height="7" patternUnits="userSpaceOnUse">
+       <rect width="7" height="7" fill="var(--conc)"/>
+       <circle cx="1.5" cy="1.5" r="0.6" fill="var(--struct)" opacity="0.30"/>
+       <circle cx="5" cy="4.2" r="0.45" fill="var(--struct)" opacity="0.22"/>
+     </pattern>
+     <pattern id="pAsph" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+       <rect width="6" height="6" fill="none"/>
+       <line x1="0" y1="0" x2="0" y2="6" stroke="var(--asph)" stroke-width="1.6"/>
+     </pattern>
+     <pattern id="pSoil" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+       <line x1="0" y1="0" x2="0" y2="8" stroke="var(--ink-2)" stroke-width="0.8" opacity="0.5"/>
+     </pattern>`;
+  svg.appendChild(d);
+}
+
+/* dimension line with architectural tick marks */
+function dimH(svg, xa, xb, y, label, opt) {
+  const o = opt || {};
+  const col = o.col || 'var(--ink-2)';
+  svg.appendChild(S('line', { x1:xa, y1:y, x2:xb, y2:y, stroke:col, 'stroke-width':0.8 }));
+  [xa, xb].forEach(x => {
+    svg.appendChild(S('line', { x1:x-3, y1:y+3, x2:x+3, y2:y-3, stroke:col, 'stroke-width':1 }));
+    if (o.ext) svg.appendChild(S('line', { x1:x, y1:o.ext, x2:x, y2:y, stroke:col,
+      'stroke-width':0.5, 'stroke-dasharray':'2 2', opacity:0.7 }));
+  });
+  if (Math.abs(xb - xa) > 26 || o.force) {
+    const t = T((xa+xb)/2, y - 5, label, { 'text-anchor':'middle', 'font-size':9.5, fill:col });
+    svg.appendChild(t);
+  }
+}
+function dimV(svg, ya, yb, x, label, opt) {
+  const o = opt || {};
+  const col = o.col || 'var(--ink-2)';
+  svg.appendChild(S('line', { x1:x, y1:ya, x2:x, y2:yb, stroke:col, 'stroke-width':0.8 }));
+  [ya, yb].forEach(y => {
+    svg.appendChild(S('line', { x1:x-3, y1:y+3, x2:x+3, y2:y-3, stroke:col, 'stroke-width':1 }));
+    if (o.ext != null) svg.appendChild(S('line', { x1:o.ext, y1:y, x2:x, y2:y, stroke:col,
+      'stroke-width':0.5, 'stroke-dasharray':'2 2', opacity:0.7 }));
+  });
+  const t = T(x + 4, (ya+yb)/2, label, { 'font-size':9.5, fill:col, 'text-anchor':'middle' });
+  t.setAttribute('transform', `rotate(-90 ${x + 4} ${(ya+yb)/2})`);
+  t.setAttribute('dy', '-3');
+  svg.appendChild(t);
+}
+function note(svg, x, y, lines, anchor) {
+  lines.forEach((ln, i) => svg.appendChild(T(x, y + i*12, ln, {
+    'text-anchor': anchor || 'start', 'font-size': i === 0 ? 10 : 9.5,
+    'font-weight': i === 0 ? 700 : 400,
+    fill: i === 0 ? 'var(--struct)' : 'var(--ink-2)' })));
+}
+function leader(svg, x1, y1, x2, y2) {
+  svg.appendChild(S('path', { d:`M${x1} ${y1} L${x2} ${y2}`, stroke:'var(--ink-2)',
+    'stroke-width':0.7, fill:'none', opacity:0.8 }));
+  svg.appendChild(S('circle', { cx:x1, cy:y1, r:1.6, fill:'var(--ink-2)' }));
+}
+function bars(svg, xs, y, dia, sc, colour) {
+  const r = Math.max(1.3, dia/2*sc);
+  xs.forEach(x => svg.appendChild(S('circle', { cx:x, cy:y, r, fill: colour || 'var(--steel)' })));
+}
+function spread(from, to, step, limit) {
+  const out = [];
+  const n = Math.min(Math.floor(Math.abs(to - from)/Math.max(step, 1e-6)), limit || 200);
+  for (let i = 0; i <= n; i++) out.push(from + i*step);
+  return out;
+}
+
+/* -------------------------------------------------------------------------- */
+function drawSection(svg, g, rb, info) {
+  const availW = 660, availH = 236;
+  const totH = g.barrier_h + g.h_mg;
+  const sc = Math.min(availW/g.W, availH/totH);
+  const cx = 380, yTop = 66 + g.barrier_h*sc;      // y of slab top
+  const X = mm => cx + mm*sc, Y = mm => yTop + mm*sc;
+
+  /* asphalt */
+  svg.appendChild(S('rect', { x:X(-g.W/2 + g.barrier_w), y:Y(-g.ta),
+    width:(g.W - 2*g.barrier_w)*sc, height:g.ta*sc, fill:'url(#pAsph)',
+    stroke:'var(--struct)', 'stroke-width':0.6 }));
+
+  /* slab */
+  svg.appendChild(S('rect', { x:X(-g.W/2), y:Y(0), width:g.W*sc, height:g.ts*sc,
+    fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.4 }));
+
+  /* barriers */
+  [-1, 1].forEach(s => {
+    const xo = s < 0 ? -g.W/2 : g.W/2 - g.barrier_w;
+    const p = [[xo, 0], [xo + g.barrier_w, 0], [xo + g.barrier_w*(s < 0 ? 0.72 : 1), -g.barrier_h],
+               [xo + g.barrier_w*(s < 0 ? 0 : 0.28), -g.barrier_h]];
+    svg.appendChild(S('polygon', { points: p.map(q => X(q[0]) + ',' + Y(q[1])).join(' '),
+      fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.1 }));
+  });
+
+  /* girders + stirrups + longitudinal bars */
+  const pos = [];
+  for (let i = 0; i < g.n_g; i++) pos.push((i - (g.n_g - 1)/2)*g.Ls);
+  pos.forEach(p => {
+    svg.appendChild(S('rect', { x:X(p - g.b_mg/2), y:Y(g.ts), width:g.b_mg*sc,
+      height:(g.h_mg - g.ts)*sc, fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.4 }));
+    const c = g.cover;
+    svg.appendChild(S('rect', { x:X(p - g.b_mg/2 + c), y:Y(c), width:(g.b_mg - 2*c)*sc,
+      height:(g.h_mg - 2*c)*sc, fill:'none', stroke:'var(--steel)', 'stroke-width':0.9,
+      opacity:0.75, rx:Math.max(1.5, 30*sc) }));
+
+    const inner = g.b_mg - 2*(c + rb.mg_stir.dia) - rb.mg.dia;
+    for (let left = rb.mg.n, row = 0; left > 0; row++) {
+      const n = Math.min(rb.mg.perRow, left);
+      const yb = g.h_mg - c - rb.mg_stir.dia - rb.mg.dia/2 - row*rb.mg.vPitch;
+      const xs = [];
+      for (let i = 0; i < n; i++) xs.push(X(n > 1 ? p - inner/2 + i*inner/(n - 1) : p));
+      bars(svg, xs, Y(yb), rb.mg.dia, sc);
+      left -= n;
+    }
+  });
+
+  /* slab reinforcement */
+  const half = g.W/2 - 60;
+  bars(svg, spread(X(-half), X(half), rb.slab_top.s*sc, 150), Y(g.cover), rb.slab_top.dia, sc);
+  bars(svg, spread(X(-half), X(half), rb.slab_bot.s*sc, 150), Y(g.ts - g.cover), rb.slab_bot.dia, sc);
+
+  /* centreline */
+  svg.appendChild(S('line', { x1:X(0), y1:Y(-g.barrier_h) - 16, x2:X(0), y2:Y(g.h_mg) + 14,
+    stroke:'var(--struct)', 'stroke-width':0.7, 'stroke-dasharray':'14 3 3 3', opacity:0.6 }));
+  svg.appendChild(T(X(0), Y(-g.barrier_h) - 22, '℄', { 'text-anchor':'middle', 'font-size':12, fill:'var(--struct)' }));
+
+  /* dimensions */
+  const yd1 = Y(g.h_mg) + 34, yd2 = yd1 + 26;
+  dimH(svg, X(-g.W/2), X(pos[0]), yd1, `Lc ${g.Lc}`, { ext: Y(g.h_mg) + 4 });
+  for (let i = 0; i < pos.length - 1; i++)
+    dimH(svg, X(pos[i]), X(pos[i+1]), yd1, `Ls ${g.Ls}`, { ext: Y(g.h_mg) + 4 });
+  dimH(svg, X(pos[pos.length-1]), X(g.W/2), yd1, `Lc ${g.Lc}`, { ext: Y(g.h_mg) + 4 });
+  dimH(svg, X(-g.W/2), X(g.W/2), yd2, `TOTAL DECK WIDTH ${Math.round(g.W)} mm  ·  ${g.deck_width_m.toFixed(2)} m`,
+    { col:'var(--struct)' });
+
+  const xdv = X(g.W/2) + 30;
+  dimV(svg, Y(0), Y(g.ts), xdv, `ts ${g.ts}`, { ext: X(g.W/2) });
+  dimV(svg, Y(0), Y(g.h_mg), xdv + 26, `h ${g.h_mg}`, { ext: X(g.W/2) });
+
+  /* annotations */
+  const gx = X(pos[pos.length-1]), gy = Y(g.ts + (g.h_mg - g.ts)*0.55);
+  leader(svg, gx, gy, X(g.W/2) - 6, Y(g.h_mg) + 4);
+  note(svg, 26, 26, [
+    `DECK CROSS-SECTION  ·  ${g.n_g} MAIN GIRDERS @ ${g.Ls} mm`,
+    `slab ts ${g.ts} · Ø${rb.slab_top.dia}@${Math.round(rb.slab_top.s)} top / Ø${rb.slab_bot.dia}@${Math.round(rb.slab_bot.s)} bottom · cover ${g.cover}`,
+    `main girder ${g.b_mg}×${g.h_mg} · ${rb.mg.n}Ø${rb.mg.dia} in ${rb.mg.rows} layer${rb.mg.rows > 1 ? 's' : ''} · stirrups ${rb.mg_stir.legs}-leg Ø${rb.mg_stir.dia}@${rb.mg_stir.s}`,
+    `asphalt ${g.ta} mm · barrier ${g.barrier_w}×${g.barrier_h} · f'c ${info.fc} MPa / fy ${info.fy} MPa`,
+  ]);
+  return sc;
+}
+
+/* -------------------------------------------------------------------------- */
+function drawBent(svg, g, rb, info) {
+  if (!g.n_bents) {
+    note(svg, 26, 26, ['NO PIER BENT', 'A single span rests on its two abutments, so there is no intermediate support to draw.']);
+    return 0.05;
+  }
+  const availW = 620, availH = 250;
+  const footH = 900, totH = g.h_mg + g.beam_h + g.pier_h + footH;
+  const sc = Math.min(availW/Math.max(g.W, 1), availH/totH);
+  const cx = 380, yDeck = 70;                       // top of slab
+  const X = mm => cx + mm*sc, Y = mm => yDeck + mm*sc;
+  const yCapTop = g.h_mg, yCapBot = g.h_mg + g.beam_h;
+  const yPierBot = yCapBot + g.pier_h;
+
+  /* deck slab + girders in section */
+  svg.appendChild(S('rect', { x:X(-g.W/2), y:Y(0), width:g.W*sc, height:g.ts*sc,
+    fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.2 }));
+  const pos = [];
+  for (let i = 0; i < g.n_g; i++) pos.push((i - (g.n_g - 1)/2)*g.Ls);
+  pos.forEach(p => svg.appendChild(S('rect', { x:X(p - g.b_mg/2), y:Y(g.ts),
+    width:g.b_mg*sc, height:(g.h_mg - g.ts)*sc, fill:'url(#pConc)',
+    stroke:'var(--struct)', 'stroke-width':1 })));
+
+  /* cap / frame beam */
+  svg.appendChild(S('rect', { x:X(-g.W/2), y:Y(yCapTop), width:g.W*sc, height:g.beam_h*sc,
+    fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.5 }));
+  const cb = 40;
+  svg.appendChild(S('rect', { x:X(-g.W/2 + cb), y:Y(yCapTop + cb),
+    width:(g.W - 2*cb)*sc, height:(g.beam_h - 2*cb)*sc, fill:'none',
+    stroke:'var(--steel)', 'stroke-width':0.8, opacity:0.7 }));
+  const beamInner = g.W - 2*(cb + rb.beam.stir_dia);
+  const nT = Math.min(rb.beam.n_top, 26), nB = Math.min(rb.beam.n_bot, 26);
+  bars(svg, spread(X(-beamInner/2), X(beamInner/2), beamInner*sc/Math.max(nT-1,1), nT-1),
+       Y(yCapTop + cb + rb.beam.dia), rb.beam.dia, sc);
+  bars(svg, spread(X(-beamInner/2), X(beamInner/2), beamInner*sc/Math.max(nB-1,1), nB-1),
+       Y(yCapBot - cb - rb.beam.dia), rb.beam.dia, sc);
+
+  /* piers */
+  const gap = g.W/2;
+  const pxs = [];
+  for (let i = 0; i < g.n_piers_per_bent; i++)
+    pxs.push((i - (g.n_piers_per_bent - 1)/2)*(gap));
+  pxs.forEach(px => {
+    svg.appendChild(S('rect', { x:X(px - g.pier_b/2), y:Y(yCapBot), width:g.pier_b*sc,
+      height:g.pier_h*sc, fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.5 }));
+    /* longitudinal bars on both faces + ties */
+    const c = g.cover + rb.pier.tie_dia;
+    const nf = Math.min(rb.pier.n_face, 14);
+    const ys = spread(Y(yCapBot + 40), Y(yPierBot - 40), (g.pier_h - 80)*sc/Math.max(nf-1,1), nf-1);
+    [px - g.pier_b/2 + c, px + g.pier_b/2 - c].forEach(bx =>
+      ys.forEach(y => svg.appendChild(S('circle', { cx:X(bx), cy:y,
+        r:Math.max(1.2, rb.pier.dia/2*sc), fill:'var(--steel)' }))));
+    spread(Y(yCapBot + 60), Y(yPierBot - 60), rb.pier.tie_s*sc*3, 40).forEach(y =>
+      svg.appendChild(S('line', { x1:X(px - g.pier_b/2 + c), y1:y, x2:X(px + g.pier_b/2 - c), y2:y,
+        stroke:'var(--steel)', 'stroke-width':0.6, opacity:0.55 })));
+    /* footing — schematic, not part of the optimization */
+    svg.appendChild(S('rect', { x:X(px - g.pier_b*1.6), y:Y(yPierBot),
+      width:g.pier_b*3.2*sc, height:footH*sc, fill:'url(#pSoil)',
+      stroke:'var(--ink-2)', 'stroke-width':1, 'stroke-dasharray':'5 3' }));
+  });
+
+  /* ground line */
+  svg.appendChild(S('line', { x1:X(-g.W/2) - 16, y1:Y(yPierBot), x2:X(g.W/2) + 16, y2:Y(yPierBot),
+    stroke:'var(--ink-2)', 'stroke-width':1.2 }));
+
+  /* dimensions */
+  const xd = X(g.W/2) + 26;
+  dimV(svg, Y(yCapTop), Y(yCapBot), xd, `beam ${g.beam_h}`, { ext: X(g.W/2) });
+  dimV(svg, Y(yCapBot), Y(yPierBot), xd, `pier H ${Math.round(g.pier_h/1000*10)/10} m`, { ext: X(g.W/2) });
+  dimH(svg, X(pxs[0]), X(pxs[pxs.length-1]), Y(yPierBot) + 40,
+    `PIER SPACING ${Math.round(Math.abs(pxs[pxs.length-1] - pxs[0]))} mm`, { ext: Y(yPierBot) + 4 });
+  dimH(svg, X(-g.W/2), X(g.W/2), Y(yPierBot) + 66, `BENT WIDTH ${Math.round(g.W)} mm`, { col:'var(--struct)' });
+
+  note(svg, 26, 26, [
+    `PIER BENT  ·  ${g.n_bents} BENT${g.n_bents > 1 ? 'S' : ''} · ${g.n_piers_per_bent} COLUMNS EACH`,
+    `frame beam ${g.beam_b}×${g.beam_h} · ${rb.beam.n_top}Ø${rb.beam.dia} top / ${rb.beam.n_bot}Ø${rb.beam.dia} bottom · stirrups Ø${rb.beam.stir_dia}@${rb.beam.stir_s}`,
+    `pier ${g.pier_b}×${g.pier_t} · ${rb.pier.n_face}Ø${rb.pier.dia} per face · ties Ø${rb.pier.tie_dia}@${rb.pier.tie_s}`,
+    `footings shown schematically — outside the optimization scope`,
+  ]);
+  return sc;
+}
+
+/* -------------------------------------------------------------------------- */
+function drawElevation(svg, g, rb, info) {
+  const availW = 640, availH = 230;
+  const abut = 1200, totH = g.h_mg + g.pier_h + g.beam_h;
+  const sc = Math.min(availW/(g.L + 2*abut), availH/totH);
+  const x0 = 380 - (g.L*sc)/2, yDeck = 96;
+  const X = mm => x0 + mm*sc, Y = mm => yDeck + mm*sc;
+
+  /* asphalt + deck band */
+  svg.appendChild(S('rect', { x:X(0), y:Y(-g.ta), width:g.L*sc, height:g.ta*sc,
+    fill:'url(#pAsph)', stroke:'var(--struct)', 'stroke-width':0.5 }));
+  svg.appendChild(S('rect', { x:X(0), y:Y(0), width:g.L*sc, height:g.ts*sc,
+    fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.2 }));
+  svg.appendChild(S('rect', { x:X(0), y:Y(g.ts), width:g.L*sc, height:(g.h_mg - g.ts)*sc,
+    fill:'url(#pConc)', stroke:'var(--struct)', 'stroke-width':1.4 }));
+
+  /* X-girder positions (dashed, they run transversely) */
+  for (let s = 0; s < g.num_spans; s++) {
+    const sp = g.sp, step = sp/g.num_secondary_beams_disp;
+    for (let i = 0; i <= g.num_secondary_beams_disp; i++) {
+      const xx = s*sp + i*step;
+      if (xx > g.L) break;
+      svg.appendChild(S('line', { x1:X(xx), y1:Y(g.ts), x2:X(xx), y2:Y(g.h_xg),
+        stroke:'var(--struct)', 'stroke-width':0.6, 'stroke-dasharray':'3 3', opacity:0.55 }));
+    }
+  }
+
+  /* abutments */
+  [[-abut, 0], [g.L, abut]].forEach(([a, b]) => {
+    const xa = a < 0 ? -abut : g.L, w = abut;
+    svg.appendChild(S('rect', { x:X(xa), y:Y(g.h_mg), width:w*sc,
+      height:(g.pier_h + g.beam_h)*sc, fill:'url(#pSoil)', stroke:'var(--ink-2)', 'stroke-width':1 }));
+  });
+
+  /* bents */
+  const yPierBot = g.h_mg + g.beam_h + g.pier_h;
+  for (let b = 1; b < g.num_spans; b++) {
+    const bx = b*g.sp;
+    svg.appendChild(S('rect', { x:X(bx - g.pier_t*1.4), y:Y(g.h_mg),
+      width:g.pier_t*2.8*sc, height:g.beam_h*sc, fill:'url(#pConc)',
+      stroke:'var(--struct)', 'stroke-width':1.2 }));
+    svg.appendChild(S('rect', { x:X(bx - g.pier_t/2), y:Y(g.h_mg + g.beam_h),
+      width:g.pier_t*sc, height:g.pier_h*sc, fill:'url(#pConc)',
+      stroke:'var(--struct)', 'stroke-width':1.4 }));
+    svg.appendChild(S('rect', { x:X(bx - g.pier_t*1.8), y:Y(yPierBot),
+      width:g.pier_t*3.6*sc, height:900*sc, fill:'url(#pSoil)',
+      stroke:'var(--ink-2)', 'stroke-width':0.9, 'stroke-dasharray':'5 3' }));
+  }
+  svg.appendChild(S('line', { x1:X(-abut) - 10, y1:Y(yPierBot + 900), x2:X(g.L + abut) + 10,
+    y2:Y(yPierBot + 900), stroke:'var(--ink-2)', 'stroke-width':1.2 }));
+
+  /* span dimensions */
+  const yd = Y(yPierBot + 900) + 32;
+  for (let s = 0; s < g.num_spans; s++)
+    dimH(svg, X(s*g.sp), X((s+1)*g.sp), yd, `${(g.sp/1000).toFixed(1)} m`, { ext: Y(yPierBot) });
+  dimH(svg, X(0), X(g.L), yd + 26, `TOTAL LENGTH ${(g.L/1000).toFixed(0)} m  ·  ${g.num_spans} SPAN${g.num_spans === 1 ? '' : 'S'}`,
+    { col:'var(--struct)' });
+  dimV(svg, Y(0), Y(g.h_mg), X(-abut) - 22, `depth ${g.h_mg}`, { ext: X(0) });
+
+  note(svg, 26, 26, [
+    `LONGITUDINAL ELEVATION  ·  ${g.num_spans} × ${(g.sp/1000).toFixed(1)} m = ${(g.L/1000).toFixed(0)} m`,
+    `structural depth ${g.h_mg} mm · slenderness L/d = ${(g.sp/g.h_mg).toFixed(1)}`,
+    `X-girders ${g.h_xg}×${g.b_xg} at ${g.xg_spacing_disp} mm shown dashed · ${rb.xg.n}Ø${rb.xg.dia} · stirrups Ø${rb.xg_stir.dia}@${rb.xg_stir.s}`,
+    `abutments and footings schematic — outside the optimization scope`,
+  ]);
+  return sc;
+}
+
+/* -------------------------------------------------------------------------- */
+function renderDrawing() {
+  const svg = $('drawing');
+  svg.innerHTML = '';
+  const P = state.result && state.result.pareto;
+  if (!P || !P.length) return;
+  const p = P[state.selIdx];
+  const g = Object.assign({}, p.info.geom);
+  const rb = p.info.rebar;
+  g.num_secondary_beams_disp = state.result.IN.num_secondary_beams;
+  g.xg_spacing_disp = Math.round(g.sp/g.num_secondary_beams_disp);
+  defs(svg);
+  let sc, title;
+  if (state.view === 'section')  { sc = drawSection(svg, g, rb, p.info);  title = 'DECK CROSS-SECTION'; }
+  else if (state.view === 'bent'){ sc = drawBent(svg, g, rb, p.info);     title = 'PIER BENT ELEVATION'; }
+  else                           { sc = drawElevation(svg, g, rb, p.info);title = 'LONGITUDINAL ELEVATION'; }
+
+  /* graphic scale bar, placed just under whatever was drawn */
+  svg.setAttribute('viewBox', '0 0 760 430');
+  let bb = svg.getBBox();
+  const target = [500, 1000, 2000, 5000, 10000, 20000].find(v => v*sc > 40 && v*sc < 170) || 1000;
+  const bx = Math.max(bb.x, 20), by = bb.y + bb.height + 26, bw = target*sc;
+  svg.appendChild(S('line', { x1:bx, y1:by, x2:bx + bw, y2:by, stroke:'var(--struct)', 'stroke-width':1.4 }));
+  [0, bw].forEach(o => svg.appendChild(S('line', { x1:bx+o, y1:by-4, x2:bx+o, y2:by+4,
+    stroke:'var(--struct)', 'stroke-width':1.4 })));
+  svg.appendChild(S('rect', { x:bx, y:by-3, width:bw/2, height:3, fill:'var(--struct)', opacity:0.75 }));
+  svg.appendChild(T(bx + bw + 8, by + 3.5, `${target/1000} m`, { 'font-size':9.5 }));
+
+  /* fit the viewBox to the ink so no view wastes space */
+  bb = svg.getBBox();
+  const pad = 12;
+  svg.setAttribute('viewBox',
+    `${(bb.x - pad).toFixed(1)} ${(bb.y - pad).toFixed(1)} ` +
+    `${(bb.width + 2*pad).toFixed(1)} ${(bb.height + 2*pad).toFixed(1)}`);
+
+  $('sheetTitle').textContent = `${title} · DESIGN #${state.selIdx + 1} OF ${P.length}`;
+  $('sheetScale').textContent = 'DIMENSIONS IN mm · SEE GRAPHIC SCALE';
+}
+
+/* ============================================================================
+   UTILIZATION + QUANTITIES
+   ========================================================================== */
+function renderDCR() {
+  const p = state.result.pareto[state.selIdx];
+  const rows = p.info.dcr || [];
+  $('dcrList').innerHTML = rows.map(([name, v]) => {
+    const cls = v > 1.001 ? 'over' : (v > 0.92 ? 'tight' : 'ok');
+    const w = Math.min(100, v*100*0.82);   /* 1.00 sits at 82% of the track */
+    return `<div class="dcr ${cls}">
+      <div class="dcr-top"><span class="dcr-name">${name}</span><span class="dcr-val">${v.toFixed(2)}</span></div>
+      <div class="dcr-track"><i style="width:${w}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+function renderQty() {
+  const p = state.result.pareto[state.selIdx];
+  const q = p.info.qty;
+  const pal = palette();
+  const block = (title, rows, total, unit, fmtFn) => {
+    const sum = Math.max(total, 1e-9);
+    const segs = rows.filter(r => r[1]/sum > 0.0005);
+    return `<div style="margin-bottom:14px">
+      <div class="qrow" style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--struct)">
+        <span>${title}</span><b>${fmtFn(total)}</b></div>
+      <div class="qbar">${segs.map((r,i) =>
+        `<i style="width:${(r[1]/sum*100).toFixed(2)}%;background:${pal[i % pal.length]}"
+            title="${r[0]}: ${fmtFn(r[1])}"></i>`).join('')}</div>
+      <div class="qlegend">${segs.map((r,i) =>
+        `<div class="qrow"><i style="background:${pal[i % pal.length]}"></i>
+           <span>${r[0]}</span><b>${(r[1]/sum*100).toFixed(0)}%</b></div>`).join('')}</div>
+    </div>`;
+  };
+  $('qtyBlock').innerHTML =
+    block('Concrete by element', q.concrete, p.info.V_total_m3, 'm³', fmt.m3) +
+    block('Reinforcement by group', q.steel, p.info.M_steel_total_kg, 'kg', v => fmt.n(v) + ' kg');
+  $('qtyTotals').textContent =
+    `${fmt.m3(p.info.V_total_m3)} concrete · ${fmt.n(p.info.M_steel_total_kg)} kg steel · ` +
+    `${p.info.steel_rate_kg_m3.toFixed(0)} kg/m³ · ${fmt.n(p.info.deck_area_m2)} m² deck`;
+}
+
+function renderSelected() {
+  const P = state.result.pareto;
+  const p = P[state.selIdx];
+  const mac = abatement(P, state.selIdx);
+  $('selMeta').textContent =
+    `#${state.selIdx + 1}/${P.length} · ${fmt.usd(p.cost)} · ${fmt.t(p.carbon)}` +
+    (mac != null ? ` · $${mac.toFixed(2)}/kgCO₂e` : '');
+  renderDrawing();
+  renderDCR();
+  renderQty();
+}
+</script>
+<script>
+"use strict";
+/* ============================================================================
+   PART D — table, exports, URL state, wiring
+   ========================================================================== */
+const COLS = [
+  { key:'idx',    lab:'#',       get:(p,i) => i + 1 },
+  { key:'cost',   lab:'Cost',    get:p => p.cost,   show:p => fmt.usd(p.cost) },
+  { key:'carbon', lab:'CO₂e',    get:p => p.carbon, show:p => (p.carbon/1000).toFixed(1) + ' t' },
+  { key:'fc',     lab:"f'c",     get:p => p.info.fc },
+  { key:'fy',     lab:'fy',      get:p => p.info.fy },
+  { key:'h_mg',   lab:'h_mg',    get:p => p.info.h_mg },
+  { key:'b_mg',   lab:'b_mg',    get:p => p.info.b_mg },
+  { key:'ts',     lab:'ts',      get:p => p.info.ts_mm },
+  { key:'h_xg',   lab:'h_xg',    get:p => Math.round(p.info.h_xg) },
+  { key:'b_xg',   lab:'b_xg',    get:p => p.info.b_xg },
+  { key:'pier',   lab:'pier b×t',get:p => p.info.pier_b, show:p => p.info.n_bents ? `${p.info.pier_b}×${p.info.pier_t}` : '—' },
+  { key:'beam_h', lab:'beam_h',  get:p => p.info.beam_h, show:p => p.info.n_bents ? p.info.beam_h : '—' },
+  { key:'vol',    lab:'m³',      get:p => p.info.V_total_m3, show:p => p.info.V_total_m3.toFixed(1) },
+  { key:'steel',  lab:'kg steel',get:p => p.info.M_steel_total_kg, show:p => fmt.n(p.info.M_steel_total_kg) },
+  { key:'rate',   lab:'kg/m³',   get:p => p.info.steel_rate_kg_m3, show:p => p.info.steel_rate_kg_m3.toFixed(0) },
+  { key:'cant',   lab:'cant Ø',  get:p => p.info.dias_detail.cant_flex, show:p => 'Ø' + p.info.dias_detail.cant_flex },
+  { key:'slabX',  lab:'slab X Ø',get:p => p.info.dias_detail.slab_bot_x,
+    show:p => `Ø${p.info.dias_detail.slab_bot_x}/Ø${p.info.dias_detail.slab_top_x}` },
+  { key:'mg',     lab:'MG Ø',    get:p => p.info.dias_detail.mg_flex,
+    show:p => `Ø${p.info.dias_detail.mg_flex}/Ø${p.info.dias_detail.mg_shear}` },
+  { key:'xg',     lab:'XG Ø',    get:p => p.info.dias_detail.xg_flex,
+    show:p => `Ø${p.info.dias_detail.xg_flex}/Ø${p.info.dias_detail.xg_shear}` },
+  { key:'pierO',  lab:'pier Ø',  get:p => p.info.dias_detail.pier_long,
+    show:p => p.info.n_bents ? `Ø${p.info.dias_detail.pier_long}/Ø${p.info.dias_detail.pier_tie}` : '—' },
+  { key:'beamO',  lab:'beam Ø',  get:p => p.info.dias_detail.frame_flex_top,
+    show:p => p.info.n_bents ? `Ø${p.info.dias_detail.frame_flex_top}/Ø${p.info.dias_detail.frame_shear}` : '—' },
+  { key:'maxdcr', lab:'max DCR', get:p => Math.max(...p.info.dcr.map(d => d[1])),
+    show:p => Math.max(...p.info.dcr.map(d => d[1])).toFixed(2) },
+];
+
+function renderTable(P, A) {
+  const order = P.map((p, i) => ({ p, i }));
+  const col = COLS.find(c => c.key === state.sort.key) || COLS[1];
+  order.sort((a, b) => {
+    const va = col.get(a.p, a.i), vb = col.get(b.p, b.i);
+    return (va > vb ? 1 : va < vb ? -1 : 0)*state.sort.dir;
+  });
+
+  const head = COLS.map(c => `<th data-key="${c.key}">${c.lab}` +
+    (state.sort.key === c.key ? ` <span class="arr">${state.sort.dir > 0 ? '▲' : '▼'}</span>` : '') +
+    `</th>`).join('') + '<th></th>';
+
+  const body = order.map(({ p, i }) => {
+    const cls = [];
+    if (i === state.selIdx) cls.push('sel');
+    if (p === A.minCost) cls.push('minc');
+    if (p === A.minCarbon) cls.push('minco2');
+    let tag = '';
+    if (p === A.minCost) tag = '<span class="tag-pill" style="color:var(--cost)">min cost</span>';
+    else if (p === A.minCarbon) tag = '<span class="tag-pill" style="color:var(--carbon)">min CO₂</span>';
+    else if (p === A.pref) tag = '<span class="tag-pill" style="color:var(--struct)">preference</span>';
+    return `<tr class="${cls.join(' ')}" data-idx="${i}">` +
+      COLS.map(c => `<td>${c.show ? c.show(p, i) : c.get(p, i)}</td>`).join('') +
+      `<td>${tag}</td></tr>`;
+  }).join('');
+
+  $('paretoTable').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  $('tblMeta').textContent = `${P.length} designs · sorted by ${col.lab}`;
+
+  [...$('paretoTable').querySelectorAll('th[data-key]')].forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.key;
+      state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : 1 };
+      renderTable(P, A);
+    });
+  });
+  [...$('paretoTable').querySelectorAll('tbody tr')].forEach(tr => {
+    tr.addEventListener('click', () => selectIdx(+tr.dataset.idx));
+  });
+}
+
+/* ============================================================================
+   EXPORTS
+   ========================================================================== */
+function download(name, text, mime) {
+  const url = URL.createObjectURL(new Blob([text], { type: mime || 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const stamp = () => new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+
+function exportCSV() {
+  if (!state.result || !state.result.pareto.length) return toast('nothing to export yet');
+  const m = state.result.manifest, IN = state.result.IN;
+  const lines = [
+    `# RC bridge NSGA-II Pareto front`,
+    `# generated,${new Date().toISOString()}`,
+    `# seed,${m.seed},population,${m.popSize},generations_run,${m.gensRun},evaluations,${m.evals}`,
+    `# pMut,${m.pMut},pCx,${m.pCx},kTour,${m.kTour},elite,${m.elite},stopped_by,${m.stoppedBy}`,
+    `# bridge_length_m,${IN.bridge_length_mm/1000},lanes,${IN.num_lanes},spans,${IN.num_spans}`,
+    `# deck_width_m,${IN.deck_width_m.toFixed(3)},girders,${IN.num_main_girders},Ls_mm,${IN.main_girder_spacing_mm}`,
+    COLS.map(c => c.lab).join(','),
+  ];
+  state.result.pareto.forEach((p, i) => {
+    lines.push(COLS.map(c => {
+      const v = c.get(p, i);
+      return typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(3)) : v;
+    }).join(','));
+  });
+  download(`pareto-front-seed${m.seed}-${stamp()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+  toast('Pareto CSV downloaded');
+}
+
+function exportJSON() {
+  if (!state.result) return toast('nothing to export yet');
+  const r = state.result;
+  download(`nsga2-run-seed${r.manifest.seed}-${stamp()}.json`, JSON.stringify({
+    generated: new Date().toISOString(),
+    manifest: r.manifest,
+    inputs: r.IN,
+    preference: { wCost: 1 - state.weight, wCarbon: state.weight },
+    history: r.history,
+    pareto: r.pareto.map(p => ({ cost:p.cost, carbon:p.carbon, genome:p.g, info:p.info })),
+  }, null, 2), 'application/json');
+  toast('full run JSON downloaded');
+}
+
+/* resolve CSS custom properties so the exported SVG stands alone */
+function exportSVG() {
+  const svg = $('drawing');
+  if (!svg.childNodes.length) return toast('no drawing yet');
+  const cs = getComputedStyle(document.documentElement);
+  let out = new XMLSerializer().serializeToString(svg);
+  out = out.replace(/var\(--([a-z0-9-]+)\)/gi, (_, n) => (cs.getPropertyValue('--' + n) || '#000').trim());
+  if (!/<svg[^>]*\sxmlns=/.test(out)) out = out.replace('<svg', `<svg xmlns="${NS}"`);
+  out = out.replace('<svg', `<svg style="background:${cs.getPropertyValue('--bg').trim() || '#fff'}"`);
+  const name = `${state.view}-design${state.selIdx + 1}-${stamp()}.svg`;
+  download(name, out, 'image/svg+xml');
+  toast(name + ' downloaded');
+}
+
+/* ============================================================================
+   URL STATE
+   ========================================================================== */
+const HASH_MAP = {
+  L:'bridgeLength', n:'numLanes', lw:'laneWidth', sh:'shoulder', sid:'sid', ta:'tAsp',
+  ph:'pierHeight', cv:'cover', pop:'popSize', gen:'maxGen', stag:'stagLimit',
+  pm:'pMut', pc:'pCx', kt:'kTour', el:'elite', sd:'seed', w:'weight',
+};
+function writeHash() {
+  const q = Object.entries(HASH_MAP).map(([k, id]) => `${k}=${$(id).value}`).join('&');
+  history.replaceState(null, '', '#' + q);
+}
+function readHash() {
+  if (!location.hash || location.hash.length < 3) return false;
+  const q = new URLSearchParams(location.hash.slice(1));
+  let any = false;
+  for (const [k, id] of Object.entries(HASH_MAP)) {
+    if (q.has(k)) { $(id).value = q.get(k); any = true; }
+  }
+  return any;
+}
+function copyLink() {
+  writeHash();
+  const url = location.href;
+  const done = () => toast('reproducible link copied');
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => toast(url));
+  else toast(url);
+}
+
+/* ============================================================================
+   WIRING
+   ========================================================================== */
+const PRESETS = {
+  quick:    { popSize:120, maxGen:120, stagLimit:15 },
+  default:  { popSize:300, maxGen:500, stagLimit:20 },
+  thorough: { popSize:500, maxGen:500, stagLimit:40 },
+};
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('themeBtn').textContent = t === 'paper' ? '◐ Blueprint' : '◑ Paper';
+  try { localStorage.setItem('bridge-theme', t); } catch (e) {}
+  if (state.result && state.result.pareto.length) {
+    renderPareto({ pts: state.result.pareto, dominated: state.result.dominated,
+                   anchors: anchorsOf(state.result.pareto), selIdx: state.selIdx });
+    renderConvergence(); renderDrawing(); renderQty();
+  }
+}
+
+function init() {
+  renderReference();
+  try {
+    const t = localStorage.getItem('bridge-theme');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+  $('themeBtn').textContent = document.documentElement.dataset.theme === 'paper' ? '◐ Blueprint' : '◑ Paper';
+
+  readHash();
+  renderDerived();
+  updateWeight();
+
+  NUM_IDS.forEach(id => $(id).addEventListener('input', () => { clampInput($(id)); renderDerived(); }));
+  $('weight').addEventListener('input', updateWeight);
+
+  $('runBtn').addEventListener('click', onRun);
+  $('cancelBtn').addEventListener('click', onCancel);
+  $('themeBtn').addEventListener('click', () =>
+    setTheme(document.documentElement.dataset.theme === 'paper' ? 'blueprint' : 'paper'));
+  $('printBtn').addEventListener('click', () => window.print());
+  $('diceBtn').addEventListener('click', () => {
+    $('seed').value = Math.floor(Math.random()*4294967295) + 1;
+    renderDerived(); toast('new seed · ' + $('seed').value);
+  });
+  $('linkBtn').addEventListener('click', copyLink);
+  $('csvBtn').addEventListener('click', exportCSV);
+  $('jsonBtn').addEventListener('click', exportJSON);
+  $('svgBtn').addEventListener('click', exportSVG);
+
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const p = PRESETS[b.dataset.preset];
+    for (const [k, v] of Object.entries(p)) $(k).value = v;
+    renderDerived(); toast(b.dataset.preset + ' preset · pop ' + p.popSize + ' × ' + p.maxGen + ' gens');
+  }));
+  document.querySelectorAll('.sheet-tabs button').forEach(b => b.addEventListener('click', () => {
+    state.view = b.dataset.view;
+    document.querySelectorAll('.sheet-tabs button').forEach(o =>
+      o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    renderDrawing();
+  }));
+  document.querySelectorAll('[data-conv]').forEach(b => b.addEventListener('click', () => {
+    state.convMode = b.dataset.conv;
+    document.querySelectorAll('[data-conv]').forEach(o =>
+      o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    renderConvergence();
+  }));
+
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (e.key === 'Escape') { onCancel(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+      if (!e.target.closest('button, a, summary, [role="button"]')) onRun();
+      return;
+    }
+    if (typing) return;
+    if (e.key === 'ArrowLeft' && state.result)  { e.preventDefault(); selectIdx(state.selIdx - 1); }
+    if (e.key === 'ArrowRight' && state.result) { e.preventDefault(); selectIdx(state.selIdx + 1); }
+    if (e.key === 't' || e.key === 'T')
+      setTheme(document.documentElement.dataset.theme === 'paper' ? 'blueprint' : 'paper');
+    if (e.key === 'p' || e.key === 'P') window.print();
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (state.running || !readHash()) return;
+    NUM_IDS.forEach(id => clampInput($(id)));
+    renderDerived(); updateWeight(); onRun(true);
+  });
+
+  /* engine handshake, then an automatic first run so the page is never empty */
+  initEngine().then(w => {
+    state.worker = w;
+    state.engine = w ? 'worker' : 'main-thread';
+    $('engineBadge').textContent = 'engine: ' + (w ? 'web worker' : 'main thread');
+    $('engineBadge').className = 'badge ' + (w ? 'on' : 'warn');
+    if (!w) $('engineBadge').title =
+      'Blob workers are blocked here (typical for file:// pages). Running time-sliced on the main thread instead — identical results, slower.';
+    status('ready · running the current inputs…');
+    setTimeout(() => onRun(true), 260);
+  });
+}
+init();
+</script>
+</body>
+</html>
