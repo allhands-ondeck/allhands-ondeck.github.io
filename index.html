@@ -10,7 +10,7 @@
 <meta property="og:description" content="Ten inputs. One complete bridge model. A thesis walkthrough with a live optimizer.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23402215'/%3E%3Cpath d='M4 11h24v4H4zM8 15h3v10H8zM21 15h3v10h-3z' fill='%23dbcaae'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css?v=6">
+<link rel="stylesheet" href="assets/site.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -119,15 +119,15 @@
     <h3>Load case study, in our notes</h3>
     <div class="notes">
       <figure>
-        <a class="zoom sheet" href="assets/notes-strength.webp"><img src="assets/notes-strength.webp" width="408" height="512" loading="lazy" alt="Handwritten list of the 23 load components in the Strength I combination, with ticks beside the ones that act on this bridge"></a>
+        <a class="zoom sheet" href="assets/notes-strength.webp"><img src="assets/notes-strength.webp" width="408" height="512" loading="lazy" decoding="async" alt="Handwritten list of the 23 load components in the Strength I combination, with ticks beside the ones that act on this bridge"></a>
         <figcaption><b>Strength I.</b> Every load the combination allows, with a tick beside the ones that act on this bridge.</figcaption>
       </figure>
       <figure>
-        <a class="zoom sheet" href="assets/notes-vehicle.webp"><img src="assets/notes-vehicle.webp" width="312" height="468" loading="lazy" alt="Handwritten notes comparing the HS20 truck, 72,000 lb over three axles, with HL-93, which adds a design tandem and a design lane load"></a>
+        <a class="zoom sheet" href="assets/notes-vehicle.webp"><img src="assets/notes-vehicle.webp" width="312" height="468" loading="lazy" decoding="async" alt="Handwritten notes comparing the HS20 truck, 72,000 lb over three axles, with HL-93, which adds a design tandem and a design lane load"></a>
         <figcaption><b>Vehicle loads.</b> The HS20 truck beside HL-93, which adds a tandem and a lane load. The higher result governs.</figcaption>
       </figure>
       <figure>
-        <a class="zoom sheet" href="assets/notes-impact.webp"><img src="assets/notes-impact.webp" width="321" height="267" loading="lazy" alt="Handwritten notes on the 5 kN/m² pedestrian load and the dynamic load allowance of 33% for bending and shear, 15% for fatigue and 75% for deck joints"></a>
+        <a class="zoom sheet" href="assets/notes-impact.webp"><img src="assets/notes-impact.webp" width="321" height="267" loading="lazy" decoding="async" alt="Handwritten notes on the 5 kN/m² pedestrian load and the dynamic load allowance of 33% for bending and shear, 15% for fatigue and 75% for deck joints"></a>
         <figcaption><b>Pedestrians and impact.</b> 5 kN/m² on the walkways, and a 33% dynamic allowance on truck loads only.</figcaption>
       </figure>
     </div>
@@ -135,21 +135,21 @@
     <h3>The layout and its loads</h3>
     <div class="loads">
       <figure>
-        <a class="zoom plate" href="assets/framing-plan.webp"><img src="assets/framing-plan.webp" width="382" height="542" loading="lazy" alt="Framing plan: four main girders at spacing Ls with cantilevers Lc on both sides, tied by cross-girders along the span"></a>
+        <a class="zoom plate" href="assets/framing-plan.webp"><img src="assets/framing-plan.webp" width="382" height="542" loading="lazy" decoding="async" alt="Framing plan: four main girders at spacing Ls with cantilevers Lc on both sides, tied by cross-girders along the span"></a>
         <figcaption><b>Framing plan.</b> Main girders at spacing L<sub>s</sub>, a cantilever L<sub>c</sub> on each side, and cross-girders tying them together.</figcaption>
       </figure>
       <div class="load-pair">
       <figure>
-        <a class="zoom plate" href="assets/slab-loads.webp"><img src="assets/slab-loads.webp" width="518" height="185" loading="lazy" alt="Hand-drawn load diagram of a deck slab on five supports, 10.65 kN/m² on the overhangs and 8.01 kN/m² between girders"></a>
+        <a class="zoom plate" href="assets/slab-loads.webp"><img src="assets/slab-loads.webp" width="518" height="185" loading="lazy" decoding="async" alt="Hand-drawn load diagram of a deck slab on five supports, 10.65 kN/m² on the overhangs and 8.01 kN/m² between girders"></a>
         <figcaption><b>Dead load on the slab.</b> 1.5 kN/m barriers at the edges, 10.65 kN/m² on the overhangs and 8.01 kN/m² between the girders.</figcaption>
       </figure>
         <div class="pair">
       <figure>
-        <a class="zoom plate" href="assets/wheel-plan.webp"><img src="assets/wheel-plan.webp" width="281" height="320" loading="lazy" alt="Plan of one slab panel with a 0.35 by 0.60 m wheel print spreading to S1 by S2 over an effective width Be"></a>
+        <a class="zoom plate" href="assets/wheel-plan.webp"><img src="assets/wheel-plan.webp" width="281" height="320" loading="lazy" decoding="async" alt="Plan of one slab panel with a 0.35 by 0.60 m wheel print spreading to S1 by S2 over an effective width Be"></a>
         <figcaption><b>One wheel, in plan.</b> It spreads through the asphalt and slab over a wider strip.</figcaption>
       </figure>
       <figure>
-        <a class="zoom plate" href="assets/wheel-strip.webp"><img src="assets/wheel-strip.webp" width="212" height="167" loading="lazy" alt="Simple span Ls carrying a wheel load of 200 divided by S2 times Be over a length S2"></a>
+        <a class="zoom plate" href="assets/wheel-strip.webp"><img src="assets/wheel-strip.webp" width="212" height="167" loading="lazy" decoding="async" alt="Simple span Ls carrying a wheel load of 200 divided by S2 times Be over a length S2"></a>
         <figcaption><b>The same wheel on the strip.</b> A 200 kN wheel becomes a short uniform load.</figcaption>
       </figure>
         </div>
@@ -159,23 +159,23 @@
     <h3>The five bridge elements</h3>
     <div class="quads">
       <figure>
-        <img src="assets/element-cantilevers.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the edge cantilevers highlighted">
+        <img src="assets/element-cantilevers.webp" width="584" height="210" loading="lazy" decoding="async" alt="Sketch of the bridge deck with the edge cantilevers highlighted">
         <figcaption><b>1. Cantilever and sidewalks.</b> The overhangs on both sides.</figcaption>
       </figure>
       <figure>
-        <img src="assets/element-slab.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the slab highlighted">
+        <img src="assets/element-slab.webp" width="584" height="210" loading="lazy" decoding="async" alt="Sketch of the bridge deck with the slab highlighted">
         <figcaption><b>2. Slab deck.</b> The surface that carries the wheels.</figcaption>
       </figure>
       <figure>
-        <img src="assets/element-main.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with a main girder highlighted">
+        <img src="assets/element-main.webp" width="584" height="210" loading="lazy" decoding="async" alt="Sketch of the bridge deck with a main girder highlighted">
         <figcaption><b>3. Main girder.</b> They span from support to support.</figcaption>
       </figure>
       <figure>
-        <img src="assets/element-cross.webp" width="584" height="210" loading="lazy" alt="Sketch of the bridge deck with the secondary girders highlighted">
+        <img src="assets/element-cross.webp" width="584" height="210" loading="lazy" decoding="async" alt="Sketch of the bridge deck with the secondary girders highlighted">
         <figcaption><b>4. Secondary girders.</b> They tie the main girders together.</figcaption>
       </figure>
       <figure>
-        <img src="assets/pier-frame.webp" width="488" height="454" loading="lazy" alt="Rigid frame pier with two columns, highlighted">
+        <img src="assets/pier-frame.webp" width="488" height="454" loading="lazy" decoding="async" alt="Rigid frame pier with two columns, highlighted">
         <figcaption><b>5. Bridge piers.</b> They carry the load of every girder to the ground.</figcaption>
       </figure>
     </div>
@@ -203,7 +203,7 @@
         <ol>
           <li><h4>Loads</h4><p>Own weight, pedestrian live load, truck wheel load and barrier load.</p><p class="code">AASHTO 3.4.1</p></li>
           <li><h4>Load cases</h4><p>Pedestrians or a truck wheel. The larger moment governs.</p>
-            <figure class="plate"><a class="zoom" href="assets/cantilever-cases.webp"><img src="assets/cantilever-cases.webp" width="768" height="512" loading="lazy" alt="Two cantilever load cases, pedestrians and a truck wheel, with the ultimate moment taken as 1.5 times the larger"></a></figure><p class="code">AASHTO 3.6</p></li>
+            <figure class="plate"><a class="zoom" href="assets/cantilever-cases.webp"><img src="assets/cantilever-cases.webp" width="768" height="512" loading="lazy" decoding="async" alt="Two cantilever load cases, pedestrians and a truck wheel, with the ultimate moment taken as 1.5 times the larger"></a></figure><p class="code">AASHTO 3.6</p></li>
           <li><h4>Area of steel</h4><div class="eq"><span>d = t<sub>s</sub> − cover − φ<sub>stirrup</sub> − φ/2</span><span>A<sub>s</sub> = M<sub>u</sub> / (0.8 · f<sub>y</sub> · d)</span><span>a = A<sub>s</sub> · f<sub>y</sub> / (0.85 · f<sub>cu</sub> · b)</span><span>φM<sub>n</sub> = φ · A<sub>s</sub> · f<sub>y</sub> · (d − a/2)</span></div><p>Repeat until φM<sub>n</sub> ≥ M<sub>u</sub>.</p><p class="code">AASHTO 9.7.1.5, ACI 343R 20.6.1</p></li>
           <li><h4>Bar selection</h4><p>Spacing of at least 1.5 bar diameters or 38&nbsp;mm, and at most 1.5&nbsp;t<sub>s</sub> or 450&nbsp;mm.</p><p class="code">ACI 318 24.3, 20.6.1</p></li>
         </ol>
@@ -216,7 +216,7 @@
           <li><h4>Dead loads</h4><p>The slab’s own weight, plus the load arriving from the cantilevers.</p><p class="code">AASHTO 3.6</p></li>
           <li><h4>Live loads</h4><div class="eq"><span>S<sub>1</sub> = 0.35 + t<sub>a</sub> + t<sub>s</sub></span><span>S<sub>2</sub> = 0.60 + t<sub>a</sub> + t<sub>s</sub></span><span>B<sub>e</sub> = min(S<sub>1</sub> + 1.8, S<sub>1</sub> + 0.2 · m · L<sub>s</sub>)</span><span>w = P<sub>wheel</sub> / (S<sub>2</sub> · B<sub>e</sub>)</span></div><p>With w on the strip, find the live load moment M<sub>LL</sub>.</p><p class="code">AASHTO 9.7.3</p></li>
           <li><h4>Area of steel</h4><p>Primary steel across the girders, with 67% of it again as distribution steel along the traffic.</p>
-            <figure class="plate"><img src="assets/slab-steel.webp" width="516" height="265" loading="lazy" alt="Plan of slab reinforcement: primary steel in one direction, 67% distribution steel in the other"></figure><p class="code">AASHTO 9.7.3.2</p></li>
+            <figure class="plate"><img src="assets/slab-steel.webp" width="516" height="265" loading="lazy" decoding="async" alt="Plan of slab reinforcement: primary steel in one direction, 67% distribution steel in the other"></figure><p class="code">AASHTO 9.7.3.2</p></li>
           <li><h4>Bar selection</h4><p>Chosen and checked for spacing in four layers: bottom and top, in both directions.</p><p class="code">ACI 318 25.4</p></li>
         </ol>
       </article>
@@ -248,14 +248,14 @@
         <p>The piers collect the reaction of every girder and take it down to the ground.</p>
         <h4>The logic behind pier selection</h4>
         <div class="forms">
-          <figure><img src="assets/pier-wall.webp" width="488" height="454" loading="lazy" alt="Solid wall pier"><figcaption>Solid wall</figcaption></figure>
-          <figure><img src="assets/pier-hammerhead.webp" width="488" height="454" loading="lazy" alt="Hammerhead pier"><figcaption>Hammerhead</figcaption></figure>
-          <figure><img src="assets/pier-frame.webp" width="488" height="454" loading="lazy" alt="Rigid frame pier, highlighted"><figcaption><b>Rigid frame</b></figcaption></figure>
+          <figure><img src="assets/pier-wall.webp" width="488" height="454" loading="lazy" decoding="async" alt="Solid wall pier"><figcaption>Solid wall</figcaption></figure>
+          <figure><img src="assets/pier-hammerhead.webp" width="488" height="454" loading="lazy" decoding="async" alt="Hammerhead pier"><figcaption>Hammerhead</figcaption></figure>
+          <figure><img src="assets/pier-frame.webp" width="488" height="454" loading="lazy" decoding="async" alt="Rigid frame pier, highlighted"><figcaption><b>Rigid frame</b></figcaption></figure>
         </div>
         <p>We compared three forms. The calculations below follow the rigid frame: one cap beam on two columns.</p>
         <ol>
           <li><h4>Loads</h4><p>Get P<sub>ultimate</sub> for each pier from the girder reactions on the cap.</p>
-            <figure class="plate"><a class="zoom" href="assets/pier-loads.webp"><img src="assets/pier-loads.webp" width="717" height="551" loading="lazy" alt="Pier sketch: five girder loads of 1315 kN, 3 m apart, on a 15 m long and 1.5 m deep cap, carried by two columns 1.5 m wide and 6 m tall, 9 m clear apart"></a></figure>
+            <figure class="plate"><a class="zoom" href="assets/pier-loads.webp"><img src="assets/pier-loads.webp" width="717" height="551" loading="lazy" decoding="async" alt="Pier sketch: five girder loads of 1315 kN, 3 m apart, on a 15 m long and 1.5 m deep cap, carried by two columns 1.5 m wide and 6 m tall, 9 m clear apart"></a></figure>
             <p>Five girder loads of 1315&nbsp;kN, 3&nbsp;m apart, sit on a cap 1.5&nbsp;m deep. Two columns, each 1.5&nbsp;m wide and 6&nbsp;m tall, carry it.</p><p class="code">AASHTO 4.6.2, 4.6.2.2</p></li>
           <li><h4>Sizing</h4><p>Get the dimensions of the pier by solving this equation for A<sub>c</sub>:</p>
             <div class="eq"><span>P<sub>u</sub> = A<sub>c</sub> · (0.35 f<sub>cu</sub> + 0.67 · μ · f<sub>y</sub>)</span></div>
@@ -284,11 +284,11 @@
     <div class="stack">
       <div class="split">
         <div><h3>The model’s skeleton</h3><p>Review the hand calculations, define the user inputs, create the functions, run the model and compare the outputs.</p></div>
-        <figure><a class="zoom dim" href="assets/model-skeleton.webp"><img src="assets/model-skeleton.webp" width="696" height="400" loading="lazy" alt="Five interlocking gears: review hand calculations, define user inputs, create functions, run model, compare outputs"></a></figure>
+        <figure><a class="zoom dim" href="assets/model-skeleton.webp"><img src="assets/model-skeleton.webp" width="696" height="400" loading="lazy" decoding="async" alt="Five interlocking gears: review hand calculations, define user inputs, create functions, run model, compare outputs"></a></figure>
       </div>
       <div class="split">
         <div><h3>Aligned with the design codes</h3><p>A compliant design sits where the model parameters and the design code constraints overlap. We refined both in accordance with AASHTO and ACI standards.</p></div>
-        <figure><a class="zoom dim" href="assets/design-constraints.webp"><img src="assets/design-constraints.webp" width="681" height="338" loading="lazy" alt="Venn diagram: model parameters and design code constraints overlap in compliant design"></a></figure>
+        <figure><a class="zoom dim" href="assets/design-constraints.webp"><img src="assets/design-constraints.webp" width="681" height="338" loading="lazy" decoding="async" alt="Venn diagram: model parameters and design code constraints overlap in compliant design"></a></figure>
       </div>
       <div class="split top">
         <div><h3>10 inputs you control</h3>
@@ -342,7 +342,7 @@ from ahod import (
       <div>
         <h3>The total coding logic</h3>
         <figure style="margin-top:28px">
-          <a class="zoom plate" href="assets/flowchart.webp"><img src="assets/flowchart.webp" width="1522" height="837" loading="lazy" alt="Flowchart: inputs feed the cantilever, deck slab, girder, pier and frame beam designs; each repeats until its checks pass, then all reinforcement layouts are output"></a>
+          <a class="zoom plate" href="assets/flowchart.webp"><img src="assets/flowchart.webp" width="1522" height="837" loading="lazy" decoding="async" alt="Flowchart: inputs feed the cantilever, deck slab, girder, pier and frame beam designs; each repeats until its checks pass, then all reinforcement layouts are output"></a>
           <figcaption>If a check fails, the loop moves to the next candidate until every criterion is met: cantilever, deck slab, girders, pier and frame beam.</figcaption>
         </figure>
       </div>
@@ -359,26 +359,26 @@ from ahod import (
     </div>
     <div class="stack">
       <figure>
-        <a class="zoom plate" href="assets/bmd-sfd.webp"><img src="assets/bmd-sfd.webp" width="1048" height="682" loading="lazy" alt="Bending moment and shear force diagrams of the deck slab under dead load, generated in Python"></a>
+        <a class="zoom plate" href="assets/bmd-sfd.webp"><img src="assets/bmd-sfd.webp" width="1048" height="682" loading="lazy" decoding="async" alt="Bending moment and shear force diagrams of the deck slab under dead load, generated in Python"></a>
         <figcaption>Bending moment and shear force diagrams, reproduced in Python. The model reads its design values from them.</figcaption>
       </figure>
       <div class="split">
         <figure>
-          <a class="zoom plate night" href="assets/terminal-girder.webp"><img src="assets/terminal-girder.webp" width="1148" height="328" loading="lazy" alt="Terminal output for girder G1 listing required and provided steel, bars, ductility and stirrups, all passing"></a>
+          <a class="zoom plate night" href="assets/terminal-girder.webp"><img src="assets/terminal-girder.webp" width="1148" height="328" loading="lazy" decoding="async" alt="Terminal output for girder G1 listing required and provided steel, bars, ductility and stirrups, all passing"></a>
           <figcaption>Terminal output for girder G1, repeated for every girder in the design.</figcaption>
         </figure>
         <figure>
-          <a class="zoom plate night" href="assets/terminal-slab.webp"><img src="assets/terminal-slab.webp" width="1146" height="98" loading="lazy" alt="Terminal output for the deck slab: bottom and top bars in both directions, each passing its spacing check"></a>
+          <a class="zoom plate night" href="assets/terminal-slab.webp"><img src="assets/terminal-slab.webp" width="1146" height="98" loading="lazy" decoding="async" alt="Terminal output for the deck slab: bottom and top bars in both directions, each passing its spacing check"></a>
           <figcaption>Terminal output for the deck: top and bottom reinforcement, with the spacing checks passed.</figcaption>
         </figure>
       </div>
       <div class="split top">
         <figure>
-          <a class="zoom plate" href="assets/excel-slab.webp"><img src="assets/excel-slab.webp" width="1452" height="340" loading="lazy" alt="Excel design summary of the slab with bar choices and passing flexural checks"></a>
+          <a class="zoom plate" href="assets/excel-slab.webp"><img src="assets/excel-slab.webp" width="1452" height="340" loading="lazy" decoding="async" alt="Excel design summary of the slab with bar choices and passing flexural checks"></a>
           <figcaption>The master Excel sheet, used to verify the printed values and the diagrams.</figcaption>
         </figure>
         <figure>
-          <a class="zoom plate" href="assets/excel-bmd.webp"><img src="assets/excel-bmd.webp" width="1276" height="335" loading="lazy" alt="Excel bending moment solver for the continuous slab under dead load, with its inputs: 4 supports, 3000 mm girder spacing, 1500 mm cantilevers, 8.01 and 10.65 kN/m² loads"></a>
+          <a class="zoom plate" href="assets/excel-bmd.webp"><img src="assets/excel-bmd.webp" width="1276" height="335" loading="lazy" decoding="async" alt="Excel bending moment solver for the continuous slab under dead load, with its inputs: 4 supports, 3000 mm girder spacing, 1500 mm cantilevers, 8.01 and 10.65 kN/m² loads"></a>
           <figcaption>Its bending moment solver for the slab under dead load.</figcaption>
         </figure>
       </div>
@@ -395,11 +395,11 @@ from ahod import (
     </div>
     <div class="split" style="align-items:start">
       <figure>
-        <a class="zoom plate" href="assets/sweep-moments.webp"><img src="assets/sweep-moments.webp" width="782" height="708" loading="lazy" alt="Line chart of deck slab moments rising as main girder spacing grows from 4000 to 6000 mm"></a>
+        <a class="zoom plate" href="assets/sweep-moments.webp"><img src="assets/sweep-moments.webp" width="782" height="708" loading="lazy" decoding="async" alt="Line chart of deck slab moments rising as main girder spacing grows from 4000 to 6000 mm"></a>
         <figcaption>Deck slab: as the main girders move from 4 to 6&nbsp;m apart, dead and live load moments all rise.</figcaption>
       </figure>
       <figure>
-        <a class="zoom plate" href="assets/sweep-cantilever.webp"><img src="assets/sweep-cantilever.webp" width="855" height="726" loading="lazy" alt="Chart of cantilever length growing from 2 to 3 m with girder spacing while slab thickness stays at 250 mm"></a>
+        <a class="zoom plate" href="assets/sweep-cantilever.webp"><img src="assets/sweep-cantilever.webp" width="855" height="726" loading="lazy" decoding="async" alt="Chart of cantilever length growing from 2 to 3 m with girder spacing while slab thickness stays at 250 mm"></a>
         <figcaption>Cantilever: its length grows from 2 to 3&nbsp;m, while the slab stays 250&nbsp;mm thick.</figcaption>
       </figure>
     </div>
@@ -417,7 +417,7 @@ from ahod import (
       <div><svg id="front" role="img" aria-label="Scatter chart of cost against embodied carbon for a 50 m, three-lane bridge. The best trade-offs sit at the lower left, with near-best options above them; the table below lists them all."></svg></div>
       <p class="read" id="frontRead" aria-live="polite"></p>
       <label style="display:grid;gap:10px;font-size:15px;color:#e9dcc6">Step through the options, cheapest first
-        <input type="range" id="frontPick" min="0" max="5" step="1" style="width:100%;accent-color:#f0b061;height:28px;margin:0"></label>
+        <input type="range" id="frontPick" min="0" max="5" step="any" style="width:100%;accent-color:#f0b061;height:34px;margin:0;touch-action:pan-y"></label>
       <details><summary>Show the options as a table</summary>
         <div class="scroll"><table><thead><tr><th>Option</th><th>Cost</th><th>CO₂e</th><th>Spans</th><th>Girders</th><th>Cross-girders</th><th>Girder size</th><th>Concrete</th><th>Steel</th></tr></thead><tbody id="frontRows"></tbody></table></div>
       </details>
@@ -437,16 +437,16 @@ from ahod import (
   </div>
   <div class="wrap" style="margin-bottom:clamp(56px,7vw,90px)">
     <figure>
-      <a class="zoom plate" href="assets/dynamo-canvas.webp"><img src="assets/dynamo-canvas.webp" width="2600" height="1267" loading="lazy" alt="The full Dynamo canvas with groups of nodes for inputs, geometry, elements, reinforcement and results"></a>
+      <a class="zoom plate" href="assets/dynamo-canvas.webp"><img src="assets/dynamo-canvas.webp" width="2600" height="1267" loading="lazy" decoding="async" alt="The full Dynamo canvas with groups of nodes for inputs, geometry, elements, reinforcement and results"></a>
       <figcaption>The full Dynamo model.</figcaption>
     </figure>
   </div>
   <ol class="rail" tabindex="0" aria-label="Stages of the Dynamo model">
-    <li><div class="shot"><img src="assets/dynamo-inputs.webp" width="311" height="315" loading="lazy" alt="Input sliders for length, number of spans and secondary beam spacing" style="object-fit:contain;object-position:center"></div><h3>Inputs</h3><p>Set the parameters within their allowed ranges. They feed the design code.</p></li>
-    <li><div class="shot"><img src="assets/dynamo-outputs.webp" width="915" height="670" loading="lazy" alt="A Python node connected to output nodes such as girder height and stirrup size"></div><h3>Outputs</h3><p>The design code sits inside one node. Its results are sorted and used to create the model.</p></li>
-    <li><div class="shot"><img src="assets/dynamo-geometry.webp" width="1087" height="723" loading="lazy" alt="Dynamo geometry nodes on a blue group"></div><h3>Geometry</h3><p>A grid of points and lines is laid out. Every element is built on it.</p></li>
-    <li><div class="shot"><img src="assets/dynamo-elements.webp" width="1401" height="484" loading="lazy" alt="Dynamo nodes that create and resize the main girders"></div><h3>Elements</h3><p>Girders, beams and slabs are placed, then resized to the designed width, height and thickness.</p></li>
-    <li><div class="shot"><img src="assets/dynamo-reinforcement.webp" width="1268" height="565" loading="lazy" alt="Dynamo nodes that create the main bars"></div><h3>Reinforcement</h3><p>Bars and stirrups are placed inside every beam, slab and pier, row by row.</p></li>
+    <li><div class="shot"><img src="assets/dynamo-inputs.webp" width="311" height="315" loading="lazy" decoding="async" alt="Input sliders for length, number of spans and secondary beam spacing" style="object-fit:contain;object-position:center"></div><h3>Inputs</h3><p>Set the parameters within their allowed ranges. They feed the design code.</p></li>
+    <li><div class="shot"><img src="assets/dynamo-outputs.webp" width="915" height="670" loading="lazy" decoding="async" alt="A Python node connected to output nodes such as girder height and stirrup size"></div><h3>Outputs</h3><p>The design code sits inside one node. Its results are sorted and used to create the model.</p></li>
+    <li><div class="shot"><img src="assets/dynamo-geometry.webp" width="1087" height="723" loading="lazy" decoding="async" alt="Dynamo geometry nodes on a blue group"></div><h3>Geometry</h3><p>A grid of points and lines is laid out. Every element is built on it.</p></li>
+    <li><div class="shot"><img src="assets/dynamo-elements.webp" width="1401" height="484" loading="lazy" decoding="async" alt="Dynamo nodes that create and resize the main girders"></div><h3>Elements</h3><p>Girders, beams and slabs are placed, then resized to the designed width, height and thickness.</p></li>
+    <li><div class="shot"><img src="assets/dynamo-reinforcement.webp" width="1268" height="565" loading="lazy" decoding="async" alt="Dynamo nodes that create the main bars"></div><h3>Reinforcement</h3><p>Bars and stirrups are placed inside every beam, slab and pier, row by row.</p></li>
   </ol>
 </section>
 
@@ -461,10 +461,10 @@ from ahod import (
       <figcaption>Dynamo running and producing a complete bridge model.</figcaption>
     </figure>
     <div class="sections">
-      <figure><div class="plate night"><img src="assets/model-3d.webp" width="581" height="508" loading="lazy" alt="3D view of the generated bridge model"></div><figcaption>Generated model</figcaption></figure>
-      <figure><div class="plate night"><img src="assets/section-column.webp" width="595" height="500" loading="lazy" alt="Column cross-section with bars around the perimeter"></div><figcaption>Column cross-section</figcaption></figure>
-      <figure><div class="plate night"><img src="assets/section-frame.webp" width="506" height="500" loading="lazy" alt="Frame beam cross-section with its reinforcement"></div><figcaption>Frame beam cross-section</figcaption></figure>
-      <figure class="wide"><div class="plate night"><img src="assets/section-girders.webp" width="1028" height="291" loading="lazy" alt="Cross-section through the deck and four main girders"></div><figcaption>Main girder cross-section</figcaption></figure>
+      <figure><div class="plate night"><img src="assets/model-3d.webp" width="581" height="508" loading="lazy" decoding="async" alt="3D view of the generated bridge model"></div><figcaption>Generated model</figcaption></figure>
+      <figure><div class="plate night"><img src="assets/section-column.webp" width="595" height="500" loading="lazy" decoding="async" alt="Column cross-section with bars around the perimeter"></div><figcaption>Column cross-section</figcaption></figure>
+      <figure><div class="plate night"><img src="assets/section-frame.webp" width="506" height="500" loading="lazy" decoding="async" alt="Frame beam cross-section with its reinforcement"></div><figcaption>Frame beam cross-section</figcaption></figure>
+      <figure class="wide"><div class="plate night"><img src="assets/section-girders.webp" width="1028" height="291" loading="lazy" decoding="async" alt="Cross-section through the deck and four main girders"></div><figcaption>Main girder cross-section</figcaption></figure>
     </div>
   </div>
 </section>
@@ -543,6 +543,6 @@ from ahod import (
   <p></p>
 </dialog>
 <script src="assets/front.js?v=2"></script>
-<script src="assets/site.js?v=7"></script>
+<script src="assets/site.js?v=8"></script>
 </body>
 </html>

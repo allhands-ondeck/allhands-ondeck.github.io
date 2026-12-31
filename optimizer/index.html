@@ -295,8 +295,8 @@ input[type="number"] { -moz-appearance: textfield; }
 .slider-row { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
 .slider-label { font-size: 13.5px; color: var(--ink-2); font-style: italic; white-space: nowrap; }
 input[type="range"] {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: transparent;
-  outline: none; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin-block: -14.5px; background: transparent;
+  outline: none; cursor: pointer; touch-action: pan-y;
 }
 input[type="range"]::-webkit-slider-runnable-track {
   height: 5px; border-radius: 3px;
@@ -505,6 +505,7 @@ footer {
 
 .chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 @media (max-width: 700px) {
+  .command { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .wrap { padding: 24px max(14px, env(safe-area-inset-right)) 72px max(14px, env(safe-area-inset-left)); }
   section { padding: 24px 18px; }
   summary { padding: 18px; gap: 12px; }
@@ -2465,7 +2466,14 @@ function updateWeight() {
   state.weight = val('weight') != null ? parseFloat($('weight').value)/100 : 0.5;
   $('wCarbonVal').textContent = state.weight.toFixed(2);
   $('wCostVal').textContent = (1 - state.weight).toFixed(2);
-  if (state.result && !state.running) { state.selIdx = preferredIdx(); pickAndRender(); }
+  if (!state.result || state.running || state.weightFrame) return;
+  state.weightFrame = requestAnimationFrame(() => {    // at most one redraw per frame, and only when the pick changes
+    state.weightFrame = 0;
+    if (!state.result || state.running) return;
+    const i = preferredIdx();
+    if (i === state.selIdx && i === state.shownPref) return;
+    state.selIdx = i; pickAndRender();
+  });
 }
 
 /* ============================================================================
@@ -2696,6 +2704,7 @@ function pickAndRender() {
 
 function renderAll() {
   const P = state.result.options, A = anchorsOf(state.result.pareto);
+  state.shownPref = preferredIdx();
   renderCards(P, A);
   renderPareto({ pts: P, dominated: state.result.dominated, anchors: A, selIdx: state.selIdx });
   renderSelected();

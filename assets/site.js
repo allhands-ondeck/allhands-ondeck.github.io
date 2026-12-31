@@ -73,24 +73,38 @@
     return s;
   });
   const left = document.getElementById("pieceA"), right = document.getElementById("pieceB"), puzzle = document.getElementById("puzzle");
-  function frame() {
-    queued = false;
-    const vh = innerHeight;
-    const pr = puzzle.getBoundingClientRect(), ar = aim.getBoundingClientRect();
-    const p = clamp((vh * 0.95 - pr.top) / (vh * 0.6), 0, 1), gap = 95 * (1 - p) * (1 - p);
-    left.setAttribute("transform", `translate(${-gap} 0)`);
-    right.setAttribute("transform", `translate(${gap} 0)`);
-    const run = Math.max(1, ar.height - vh);
-    const q = ar.height < vh * 1.3 ? 1 : clamp((-ar.top + vh * 0.35) / run, 0, 1);
-    const lit = q * words.length * 1.12;
-    words.forEach((w, i) => { w.style.opacity = i < lit ? 1 : 0.24; });
-  }
-  let queued = false;
+  /* the scenes glide after the scroll position, so a mouse wheel moves them as smoothly as a trackpad */
+  let join = -1, light = -1, last = 0, moving = false;
+  const goal = () => {
+    const vh = innerHeight, pr = puzzle.getBoundingClientRect(), ar = aim.getBoundingClientRect();
+    return [clamp((vh * 0.95 - pr.top) / (vh * 0.6), 0, 1),
+      ar.height < vh * 1.3 ? 1 : clamp((-ar.top + vh * 0.35) / Math.max(1, ar.height - vh), 0, 1)];
+  };
+  const paint = () => {
+    const gap = 95 * (1 - join) * (1 - join), lit = light * (words.length + 4) * 1.08;
+    left.setAttribute("transform", `translate(${(-gap).toFixed(2)} 0)`);
+    right.setAttribute("transform", `translate(${gap.toFixed(2)} 0)`);
+    words.forEach((w, i) => { w.style.opacity = (0.24 + 0.76 * clamp((lit - i) / 4, 0, 1)).toFixed(3); });
+  };
+  const frame = now => {
+    const [p, q] = goal(), k = 1 - Math.exp(-Math.min(50, now - last) / 110);
+    last = now;
+    join += (p - join) * k; light += (q - light) * k;
+    moving = Math.abs(p - join) > 0.0005 || Math.abs(q - light) > 0.0005;
+    if (!moving) { join = p; light = q; }
+    paint();
+    if (moving) requestAnimationFrame(frame);
+  };
   if (!still) {
-    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    const ask = () => {
+      if (moving) return;
+      const [p, q] = goal();
+      if (p === join && q === light) return;    /* nothing to move in this part of the page */
+      moving = true; last = performance.now(); requestAnimationFrame(frame);
+    };
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", ask);
-    frame();
+    [join, light] = goal(); paint();
   }
 
   /* ---- trade-off chart: optimizer output for a 50 m, three-lane bridge ---- */
@@ -113,20 +127,47 @@
     el("path", { d: D.options.filter(p => p.best).map((p, i) => (i ? "L" : "M") + X(p.c) + " " + Y(p.b)).join(""), fill: "none", stroke: "#f0b061", "stroke-width": 2 }, svg);
     [...D.options].reverse().forEach(p => el("circle", { class: "dot", cx: X(p.c), cy: Y(p.b), r: 6, fill: p.best ? "#f0b061" : "#35190d", stroke: p.best ? "#35190d" : "#f0b061", "stroke-width": p.best ? 2 : 2.5 }, svg));
     const ring = el("circle", { r: 11, fill: "none", stroke: "#fff5e6", "stroke-width": 2 }, svg);
-    const show = i => {
+    const spot = v => {    /* a point on the way from one option to the next */
+      const i = Math.min(Math.floor(v), D.options.length - 1), p = D.options[i], n = D.options[Math.min(i + 1, D.options.length - 1)], f = v - i;
+      return [X(p.c + (n.c - p.c) * f), Y(p.b + (n.b - p.b) * f)];
+    };
+    const place = ([x, y]) => { ring.setAttribute("cx", x); ring.setAttribute("cy", y); at = [x, y]; };
+    const tell = i => {
+      if (read.dataset.i === String(i)) return;
       const p = D.options[i];
-      ring.setAttribute("cx", X(p.c)); ring.setAttribute("cy", Y(p.b));
+      read.dataset.i = i;
+      slider.setAttribute("aria-valuetext", `Option ${i + 1} of ${D.options.length}`);
       read.textContent = `Option ${i + 1} of ${D.options.length}, ${p.best ? "a best trade-off" : "near-best"}: ${usd(p.c)} and ${tonnes(p.b)} CO₂e. ${p.s} spans, ${p.g} girders of ${p.h} × ${p.w} mm, ${p.x} cross-girders per span.`;
+    };
+    let at, trip = 0, aimed = Math.round(slider.value);
+    const go = i => {    /* glide to an option */
+      if (i === aimed && (trip || +slider.value === i)) return;
+      aimed = i; tell(i); cancelAnimationFrame(trip); trip = 0;
+      const from = at, v0 = +slider.value, to = spot(i), t0 = performance.now();
+      const step = now => {
+        const t = still ? 1 : clamp((now - t0) / 280, 0, 1), e = 1 - (1 - t) ** 3;
+        place([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]);
+        slider.value = v0 + (i - v0) * e;
+        trip = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      step(t0);
     };
     const near = e => {
       const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
       let best = 0, bd = 1e9;
       D.options.forEach((p, i) => { const d = Math.hypot(X(p.c) - x, Y(p.b) - y); if (d < bd) { bd = d; best = i; } });
-      if (bd < 90) { slider.value = best; show(best); }
+      if (bd < 90) go(best);
     };
     svg.onpointermove = near; svg.onpointerdown = near;
-    slider.oninput = () => show(+slider.value);
-    show(+slider.value);
+    slider.oninput = () => { cancelAnimationFrame(trip); trip = 0; aimed = Math.round(slider.value); place(spot(+slider.value)); tell(aimed); };
+    slider.onchange = () => go(Math.round(slider.value));    /* settle on the nearest option when let go */
+    slider.onkeydown = e => {
+      const end = D.options.length - 1;
+      const to = { ArrowRight: aimed + 1, ArrowUp: aimed + 1, ArrowLeft: aimed - 1, ArrowDown: aimed - 1, PageUp: aimed + 3, PageDown: aimed - 3, Home: 0, End: end }[e.key];
+      if (to === undefined || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault(); go(clamp(to, 0, end));
+    };
+    place(spot(aimed)); slider.value = aimed; tell(aimed);
   }
   const slider = document.getElementById("frontPick");
   slider.max = D.options.length - 1; slider.value = 1;

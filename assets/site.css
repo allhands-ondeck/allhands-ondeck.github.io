@@ -82,7 +82,7 @@ h4 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
 .bridge.pick .t { fill: #7d6650; } .bridge.pick .l { fill: #634d3b; } .bridge.pick .r { fill: #4e3a2b; }
 .bridge.pick .mark { fill: #96806a; }
 .bridge.pick .on .t { fill: #f3bd7f; } .bridge.pick .on .l { fill: #d98f45; } .bridge.pick .on .r { fill: #ac6829; }
-.bridge polygon { transition: fill .45s; }
+.bridge polygon { transition: fill .6s ease; }
 
 /* gap */
 .puzzle { width: min(860px, 100%); margin: 0 auto clamp(36px, 5vw, 64px); overflow: visible; }
@@ -91,9 +91,9 @@ h4 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
 
 /* objective */
 .aim { min-height: 210vh; padding: 0; }
+.aim .stick, .stage .view { will-change: transform; }    /* own layers: pinned scenes are not redrawn while the page moves */
 .aim .stick { position: sticky; top: 54px; min-height: calc(100svh - 54px); display: grid; align-items: center; }
 .aim p { font-size: clamp(31px, 5.1vw, 70px); font-weight: 650; line-height: 1.12; letter-spacing: -.03em; padding-block: 40px; }
-.aim span { transition: opacity .25s; }
 .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; counter-reset: p; }
 .phases li { counter-increment: p; border-top: 2px solid var(--copper); padding-top: 20px; }
 .phases li::before { content: "Phase " counter(p); display: block; font-weight: 650; font-size: 24px; letter-spacing: -.02em; margin-bottom: 8px; }
@@ -212,7 +212,7 @@ pre { margin: 0; background: #1d0f08; color: #f3e6d1; border-radius: 16px; paddi
 .go p { color: #d9c7ab; font-size: 17px; max-width: 28em; }
 
 /* dynamo rail */
-.rail { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(var(--gutter), calc((100vw - 1180px)/2)) 24px; scroll-padding-inline: max(var(--gutter), calc((100vw - 1180px)/2)); overscroll-behavior-x: contain; }
+.rail { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px max(var(--gutter), calc((100vw - 1180px)/2)) 24px; scroll-padding-inline: max(var(--gutter), calc((100vw - 1180px)/2)); overscroll-behavior-x: contain; }
 .rail li { flex: 0 0 min(560px, 84vw); scroll-snap-align: start; }
 .rail figure { height: 100%; display: flex; flex-direction: column; }
 .rail .shot { height: 330px; border-radius: 18px; overflow: hidden; background: #fff; }
@@ -251,6 +251,7 @@ video { width: 100%; border-radius: 20px; background: #000; }
 @media (max-width: 860px) {
   body { font-size: 18px; }
   .bar nav { display: none; }
+  .bar { background: #321b10; -webkit-backdrop-filter: none; backdrop-filter: none; }    /* live blur can stutter on phones */
   .credits dl { grid-template-columns: 1fr; gap: 20px; }
   .hero { min-height: 0; }
   .hero .bridge { width: 124vw; margin: 28px -12vw 0; }
